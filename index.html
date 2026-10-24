@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -1497,25 +1498,45 @@ function doRandFN(){
   if(!results.length){c.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="icon">😅</div><p>Aucun item dans les catégories sélectionnées.<br>Ajoute des skins d'abord !</p></div>`;return;}
   c.innerHTML=results.map(({cat,item})=>{
     const allVariantsRaw = [
-      ...(item.variantGroups||[]).flatMap(g=>g.variants.map(v=>({...v, groupName:g.name}))),
-      ...(item.variants||[]).map(v=>({...v, groupName:'Sans groupe'}))
+      ...(item.variantGroups||[]).flatMap(g=>g.variants.map(v=>({...v, groupName:g.name, groupId:g.id, siblings:g.variants}))),
+      ...(item.variants||[]).map(v=>({...v, groupName:'Sans groupe', groupId:'_ungrouped', siblings:item.variants}))
     ];
     const allVariants = allVariantsRaw.filter(v=>v.owned);
     const hasVariants = allVariants.length>0;
     const variant = hasVariants ? rand(allVariants) : null;
-    const variantSection = hasVariants ? `
-      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-        <div style="font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fn);margin-bottom:8px;font-weight:600">✨ ${esc(variant.groupName)} suggéré</div>
-        <div style="display:flex;align-items:center;gap:10px">
-          ${variant.image
-            ? `<img src="${esc(variant.image)}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border2);box-shadow:0 0 0 2px var(--mythic)" loading="lazy" onerror="this.style.display='none'">`
-            : `<div style="width:70px;height:70px;border-radius:8px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:2rem">⚡</div>`}
-          <div>
-            <div style="font-size:.88rem;color:var(--text);font-weight:600">${esc(variant.name)}</div>
-            <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">${allVariants.length} variante${allVariants.length>1?'s':''} possédée${allVariants.length>1?'s':''}</div>
-          </div>
+    let variantSection = '';
+    if(hasVariants){
+      const isFree = variant.groupId==='_ungrouped';
+      const gLabel = isFree ? 'Variante libre' : variant.groupName;
+      const gColor = isFree ? 'var(--text-dim)' : seriesColor(variant.groupName);
+      const ownedInGroup = variant.siblings.filter(x=>x.owned).length;
+      const imgBox = variant.image
+        ? `<img class="rand-var-img" data-img="${esc(variant.image)}" data-name="${esc(item.name+' — '+gLabel+' › '+variant.name)}" src="${esc(variant.image)}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:12px;border:2px solid var(--mythic);box-shadow:0 0 16px rgba(255,215,0,.25);cursor:zoom-in" onerror="this.style.display='none'">`
+        : `<div style="width:100%;aspect-ratio:1/1;border-radius:12px;border:2px solid var(--mythic);background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:3rem">⚡</div>`;
+      const strip = variant.siblings.length>1 ? `
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px">
+          ${variant.siblings.map(sv=>{
+            const picked = sv.id===variant.id;
+            const thumb = sv.image
+              ? `<img src="${esc(sv.image)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`
+              : `<span style="font-size:.8rem">⚡</span>`;
+            return `<div title="${esc(sv.name)}" style="width:38px;height:38px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg4);border:2px solid ${picked?'var(--mythic)':'transparent'};opacity:${picked?'1':(sv.owned?'.55':'.25')};${picked?'box-shadow:0 0 8px rgba(255,215,0,.45)':''}">${thumb}</div>`;
+          }).join('')}
+        </div>` : '';
+      variantSection = `
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fn);margin-bottom:8px;font-weight:700">✨ Variante suggérée</div>
+        <div style="position:relative">
+          ${imgBox}
+          <span style="position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 10px;border-radius:20px;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${gColor};background:rgba(7,7,10,.82);border:1px solid ${gColor};backdrop-filter:blur(6px)">${isFree?'🎲':'📂'} ${esc(gLabel)}</span>
         </div>
-      </div>` : (allVariantsRaw.length>0 ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)">Aucune variante possédée pour ce skin.</div>` : '');
+        <div style="font-size:1.02rem;color:var(--text);font-weight:700;margin-top:9px;font-family:'Rajdhani',sans-serif;letter-spacing:.03em">${esc(variant.name)}</div>
+        <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">${ownedInGroup}/${variant.siblings.length} possédée${ownedInGroup>1?'s':''} dans « ${esc(gLabel)} »</div>
+        ${strip}
+      </div>`;
+    } else if(allVariantsRaw.length>0){
+      variantSection = `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)">Aucune variante possédée pour ce skin.</div>`;
+    }
     return `
     <div class="rand-result-card" data-rarity="${esc(item.rarity||'')}" data-img="${esc(item.image||'')}" data-name="${esc(item.name)}" style="${item.image?'cursor:zoom-in':''}">
       ${item.image?`<img src="${esc(item.image)}" class="rand-result-img" loading="lazy" onerror="this.style.display='none'">`:`<div class="rand-result-img no-img-big">${FN_CATS[cat]?.icon||'🎮'}</div>`}
@@ -1532,6 +1553,9 @@ function doRandFN(){
   c.querySelectorAll('.rand-result-card').forEach(card=>{
     const img = card.dataset.img, nm = card.dataset.name;
     if(img) card.addEventListener('click', ()=>openLightbox(img, nm));
+  });
+  c.querySelectorAll('.rand-var-img').forEach(el=>{
+    el.addEventListener('click', e=>{ e.stopPropagation(); openLightbox(el.dataset.img, el.dataset.name); });
   });
 }
 
