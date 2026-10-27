@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -243,6 +242,16 @@ select option{background:var(--bg3)}
 .variant-thumbs.drag-over{background:rgba(0,212,255,.08);outline:2px dashed rgba(0,212,255,.5);outline-offset:-2px}
 .vp-thumb-wrap{cursor:grab}
 .vp-thumb-wrap.dragging{opacity:.35}
+.vp-thumb-wrap{position:relative}
+.vp-thumb-wrap.drop-before::before,.vp-thumb-wrap.drop-after::after{content:'';position:absolute;top:0;bottom:14px;width:3px;background:var(--fn);border-radius:2px;box-shadow:0 0 8px var(--fn);pointer-events:none}
+.vp-thumb-wrap.drop-before::before{left:-7px}
+.vp-thumb-wrap.drop-after::after{right:-7px}
+.vg-handle{cursor:grab;color:var(--text-muted);font-size:1.05rem;line-height:1;padding:3px 6px;border-radius:6px;user-select:none;flex-shrink:0}
+.vg-handle:hover{color:var(--fn);background:rgba(0,212,255,.1)}
+.vg-handle:active{cursor:grabbing}
+.variant-group.group-dragging{opacity:.4}
+.variant-group.group-drop-before{box-shadow:0 -3px 0 0 var(--fn)}
+.variant-group.group-drop-after{box-shadow:0 3px 0 0 var(--fn)}
 .vp-card{background:var(--bg4);border:2px solid var(--border);border-radius:var(--rl);overflow:hidden;transition:.2s;position:relative;width:76px;height:76px;flex-shrink:0}
 .vp-card.owned{border-color:var(--mythic);box-shadow:0 0 0 1px var(--mythic),0 0 12px rgba(255,215,0,.25)}
 .vp-card.locked{opacity:.55}
@@ -725,7 +734,10 @@ function fnOpenModal(id) {
   const groupsHTML = groups.map(g=>`
       <div class="variant-group" data-group-id="${esc(g.id)}">
         <div class="variant-group-header">
-          <span class="variant-group-title">${esc(g.name)} · ${g.variants.length}</span>
+          <span style="display:flex;align-items:center;gap:6px;min-width:0">
+            <span class="vg-handle" draggable="true" title="Glisse pour réordonner les groupes" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}">⠿</span>
+            <span class="variant-group-title">${esc(g.name)} · ${g.variants.length}</span>
+          </span>
           <span style="display:flex;gap:4px">
             <button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}" data-action="dup" style="color:var(--fn)">📋 Dupliquer</button>
             <button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}" data-action="unlock" style="color:var(--mythic)">🔓 Tout débloquer</button>
@@ -780,7 +792,14 @@ function fnOpenModal(id) {
     document.querySelectorAll('.variant-group-del[data-action=clear]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); fnClearGroupVariants(btn.dataset.skinId, btn.dataset.groupId); }));
     document.querySelectorAll('.variant-group-del[data-action=unlock]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); fnUnlockAllInGroup(btn.dataset.skinId, btn.dataset.groupId); }));
 
-    // Glisser-déposer une variante d'un groupe à un autre
+    // Glisser-déposer : variantes (réordonner / changer de groupe) et groupes (réordonner)
+    const _clearDropMarks = () => {
+      document.querySelectorAll('.vp-thumb-wrap.drop-before,.vp-thumb-wrap.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));
+      document.querySelectorAll('.variant-group.group-drop-before,.variant-group.group-drop-after').forEach(el=>el.classList.remove('group-drop-before','group-drop-after'));
+      document.querySelectorAll('.variant-thumbs.drag-over').forEach(el=>el.classList.remove('drag-over'));
+    };
+    const _isGroupDrag = e => { const t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t,'application/x-fn-vgroup')!==-1; };
+
     document.querySelectorAll('.vp-thumb-wrap').forEach(wrap => {
       wrap.addEventListener('dragstart', e => {
         if(e.target.closest('.vp-actions')) { e.preventDefault(); return; }
@@ -790,18 +809,79 @@ function fnOpenModal(id) {
         }));
         wrap.classList.add('dragging');
       });
-      wrap.addEventListener('dragend', () => wrap.classList.remove('dragging'));
+      wrap.addEventListener('dragend', () => { wrap.classList.remove('dragging'); _clearDropMarks(); });
     });
     document.querySelectorAll('.variant-thumbs').forEach(zone => {
-      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-      zone.addEventListener('drop', e => {
+      zone.addEventListener('dragover', e => {
+        if(_isGroupDrag(e)) return; // un groupe qu'on déplace : c'est le groupe qui gère
         e.preventDefault();
+        zone.classList.add('drag-over');
+        zone.querySelectorAll('.vp-thumb-wrap.drop-before,.vp-thumb-wrap.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));
+        const t = e.target.closest && e.target.closest('.vp-thumb-wrap');
+        if(t && !t.classList.contains('dragging')){
+          const r = t.getBoundingClientRect();
+          t.classList.add(e.clientX > r.left + r.width/2 ? 'drop-after' : 'drop-before');
+        }
+      });
+      zone.addEventListener('dragleave', e => {
+        if(zone.contains(e.relatedTarget)) return;
         zone.classList.remove('drag-over');
+        zone.querySelectorAll('.vp-thumb-wrap.drop-before,.vp-thumb-wrap.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));
+      });
+      zone.addEventListener('drop', e => {
+        if(_isGroupDrag(e)) return;
+        e.preventDefault();
         let payload;
-        try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch(err) { return; }
+        try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch(err) { _clearDropMarks(); return; }
         const targetGroupId = zone.dataset.dropGroup;
-        if(payload && targetGroupId) fnMoveVariantToGroup(payload.skinId, payload.groupId, payload.varId, targetGroupId);
+        // Position d'insertion : avant/après la vignette sous le curseur, sinon à la fin
+        const wraps = [...zone.querySelectorAll('.vp-thumb-wrap')];
+        const t = e.target.closest && e.target.closest('.vp-thumb-wrap');
+        let toIndex = wraps.length;
+        if(t){ const r = t.getBoundingClientRect(); toIndex = wraps.indexOf(t) + (e.clientX > r.left + r.width/2 ? 1 : 0); }
+        _clearDropMarks();
+        if(payload && targetGroupId) fnMoveVariantToGroup(payload.skinId, payload.groupId, payload.varId, targetGroupId, toIndex);
+      });
+    });
+
+    // Réordonner les groupes en glissant leur poignée ⠿
+    document.querySelectorAll('.vg-handle').forEach(h => {
+      h.addEventListener('dragstart', e => {
+        const grp = h.closest('.variant-group');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('application/x-fn-vgroup', JSON.stringify({ skinId: h.dataset.skinId, groupId: h.dataset.groupId }));
+        if(grp && e.dataTransfer.setDragImage) { try { e.dataTransfer.setDragImage(grp, 20, 20); } catch(err) {} }
+        if(grp) grp.classList.add('group-dragging');
+      });
+      h.addEventListener('dragend', () => {
+        const grp = h.closest('.variant-group');
+        if(grp) grp.classList.remove('group-dragging');
+        _clearDropMarks();
+      });
+    });
+    document.querySelectorAll('.variant-group[data-group-id]').forEach(grp => {
+      if(grp.dataset.groupId==='_ungrouped') return;
+      grp.addEventListener('dragover', e => {
+        if(!_isGroupDrag(e)) return;
+        e.preventDefault();
+        document.querySelectorAll('.variant-group.group-drop-before,.variant-group.group-drop-after').forEach(el=>el.classList.remove('group-drop-before','group-drop-after'));
+        if(grp.classList.contains('group-dragging')) return;
+        const r = grp.getBoundingClientRect();
+        grp.classList.add(e.clientY > r.top + r.height/2 ? 'group-drop-after' : 'group-drop-before');
+      });
+      grp.addEventListener('dragleave', e => {
+        if(!grp.contains(e.relatedTarget)) grp.classList.remove('group-drop-before','group-drop-after');
+      });
+      grp.addEventListener('drop', e => {
+        if(!_isGroupDrag(e)) return;
+        e.preventDefault();
+        let payload;
+        try { payload = JSON.parse(e.dataTransfer.getData('application/x-fn-vgroup')); } catch(err) { _clearDropMarks(); return; }
+        const groups = [...document.querySelectorAll('.variant-group[data-group-id]')].filter(g=>g.dataset.groupId!=='_ungrouped');
+        const r = grp.getBoundingClientRect();
+        const toIndex = groups.indexOf(grp) + (e.clientY > r.top + r.height/2 ? 1 : 0);
+        _clearDropMarks();
+        fnReorderGroup(payload.skinId, payload.groupId, toIndex);
       });
     });
   }, 50);
@@ -810,8 +890,7 @@ function _variantBucket(skin, groupId) {
   if(groupId==='_ungrouped') { if(!skin.variants) skin.variants=[]; return {name:'Sans groupe', variants: skin.variants}; }
   return skin.variantGroups.find(g=>g.id===groupId);
 }
-function fnMoveVariantToGroup(skinId, fromGroupId, varId, toGroupId) {
-  if(fromGroupId===toGroupId) return;
+function fnMoveVariantToGroup(skinId, fromGroupId, varId, toGroupId, toIndex) {
   const db = loadData();
   const skin = _findItemAny(db,skinId);
   if(!skin) return;
@@ -820,10 +899,28 @@ function fnMoveVariantToGroup(skinId, fromGroupId, varId, toGroupId) {
   if(!fromGroup||!toGroup) return;
   const idx = fromGroup.variants.findIndex(v=>v.id===varId);
   if(idx===-1) return;
+  const same = fromGroupId===toGroupId;
+  let to = (toIndex===undefined || toIndex===null) ? toGroup.variants.length : Math.max(0, Math.min(toIndex, toGroup.variants.length));
+  if(same && to>idx) to--;          // l'élément est retiré avant l'insertion : on décale
+  if(same && to===idx) return;      // même place : rien à faire
   const [v] = fromGroup.variants.splice(idx,1);
-  toGroup.variants.push(v);
+  toGroup.variants.splice(to,0,v);
   saveData(db);
-  showToast(`Déplacée dans "${toGroup.name}" ✓`);
+  if(!same) showToast(`Déplacée dans "${toGroup.name}" ✓`);
+  fnOpenModal(skinId);
+}
+function fnReorderGroup(skinId, groupId, toIndex) {
+  const db = loadData();
+  const skin = _findItemAny(db,skinId);
+  if(!skin || !skin.variantGroups) return;
+  const idx = skin.variantGroups.findIndex(g=>g.id===groupId);
+  if(idx===-1) return;
+  let to = Math.max(0, Math.min(toIndex, skin.variantGroups.length));
+  if(to>idx) to--;
+  if(to===idx) return;
+  const [g] = skin.variantGroups.splice(idx,1);
+  skin.variantGroups.splice(to,0,g);
+  saveData(db);
   fnOpenModal(skinId);
 }
 function fnToggleVariantOwned(skinId, groupId, varId) {
