@@ -242,16 +242,6 @@ select option{background:var(--bg3)}
 .variant-thumbs.drag-over{background:rgba(0,212,255,.08);outline:2px dashed rgba(0,212,255,.5);outline-offset:-2px}
 .vp-thumb-wrap{cursor:grab}
 .vp-thumb-wrap.dragging{opacity:.35}
-.vp-thumb-wrap{position:relative}
-.vp-thumb-wrap.drop-before::before,.vp-thumb-wrap.drop-after::after{content:'';position:absolute;top:0;bottom:14px;width:3px;background:var(--fn);border-radius:2px;box-shadow:0 0 8px var(--fn);pointer-events:none}
-.vp-thumb-wrap.drop-before::before{left:-7px}
-.vp-thumb-wrap.drop-after::after{right:-7px}
-.vg-handle{cursor:grab;color:var(--text-muted);font-size:1.05rem;line-height:1;padding:3px 6px;border-radius:6px;user-select:none;flex-shrink:0}
-.vg-handle:hover{color:var(--fn);background:rgba(0,212,255,.1)}
-.vg-handle:active{cursor:grabbing}
-.variant-group.group-dragging{opacity:.4}
-.variant-group.group-drop-before{box-shadow:0 -3px 0 0 var(--fn)}
-.variant-group.group-drop-after{box-shadow:0 3px 0 0 var(--fn)}
 .vp-card{background:var(--bg4);border:2px solid var(--border);border-radius:var(--rl);overflow:hidden;transition:.2s;position:relative;width:76px;height:76px;flex-shrink:0}
 .vp-card.owned{border-color:var(--mythic);box-shadow:0 0 0 1px var(--mythic),0 0 12px rgba(255,215,0,.25)}
 .vp-card.locked{opacity:.55}
@@ -273,6 +263,16 @@ select option{background:var(--bg3)}
   .sidebar-nav{display:flex;flex-wrap:wrap;padding:4px}
   .sidebar-bottom{margin-top:0}
 }
+/* STREAM MODAL */
+input[type=password]{background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:10px 13px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.9rem;outline:none;transition:.2s;width:100%}
+input[type=password]:focus{border-color:rgba(255,255,255,.3)}
+.stream-toggle{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--text);text-transform:none;letter-spacing:0;font-weight:600;cursor:pointer}
+.stream-toggle input{width:auto}
+.stream-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.stream-help{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;font-size:.8rem;color:var(--text-dim);line-height:1.6;margin-bottom:6px}
+.stream-help summary{cursor:pointer;font-weight:600;color:var(--text)}
+.stream-help ol{margin:10px 0 12px 18px;display:flex;flex-direction:column;gap:6px}
+.stream-help code{background:var(--bg4);padding:1px 6px;border-radius:5px;font-size:.76rem;color:var(--text)}
 </style>
 </head>
 <body>
@@ -295,6 +295,7 @@ select option{background:var(--bg3)}
     <div class="sidebar-bottom">
       <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Exporter</button>
       <label class="btn btn-ghost btn-sm" style="cursor:pointer;justify-content:center;">⬆ Importer<input type="file" accept=".json" style="display:none" onchange="handleImport(event)"></label>
+      <button class="btn btn-ghost btn-sm" onclick="streamOpenModal()">📡 Stream</button>
       <button class="btn btn-ghost btn-sm" onclick="openHelpModal()">🆘 Aide</button>
     </div>
   </aside>
@@ -350,7 +351,7 @@ function loadData() {
     if(!saved.series) saved.series=[...DEFAULT_DATA.series];
     // Migration : anciennes variantes à plat -> groupe "Variantes" par défaut
     // (une seule fois : ensuite s.variants sert de bac "sans groupe" pour les nouvelles variantes libres)
-    Object.keys(saved.items).forEach(c=>(saved.items[c]||[]).forEach(s=>{
+    (saved.items.skin||[]).forEach(s=>{
       if(!s.variantGroups) {
         s.variantGroups = (s.variants&&s.variants.length)
           ? [{id:generateId('vg'), name:'Variantes', variants:s.variants.map(v=>({...v, owned:true}))}]
@@ -358,39 +359,12 @@ function loadData() {
         s.variants = [];
       }
       if(!s.variants) s.variants=[];
-    }));
+    });
     return saved;
   } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
 }
 function saveData(d) { localStorage.setItem(DB_KEY, JSON.stringify(d)); }
 function generateId(p) { return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); }
-
-// ── Tous les items (toutes catégories) : utilisé pour les groupes / variantes ──
-function _allItems(db){
-  const out=[];
-  Object.keys(FN_CATS).concat(Object.keys(db.items||{}).filter(c=>!FN_CATS[c])).forEach(c=>{
-    (db.items[c]||[]).forEach(it=>out.push(it));
-  });
-  return out;
-}
-function _findItemAny(db,id){
-  for(const c of Object.keys(db.items||{})){
-    const it=(db.items[c]||[]).find(x=>x.id===id);
-    if(it) return it;
-  }
-  return undefined;
-}
-function _itemOptionsHtml(db, placeholder, selectedId){
-  const cats=Object.keys(FN_CATS).concat(Object.keys(db.items||{}).filter(c=>!FN_CATS[c]));
-  let html=placeholder?`<option value="">${placeholder}</option>`:'';
-  cats.forEach(c=>{
-    const list=db.items[c]||[];
-    if(!list.length) return;
-    const meta=FN_CATS[c]||{label:c,icon:'🎮'};
-    html+=`<optgroup label="${esc(meta.icon+' '+meta.label)}">`+list.map(it=>`<option value="${esc(it.id)}" ${it.id===selectedId?'selected':''}>${esc(it.name)}</option>`).join('')+`</optgroup>`;
-  });
-  return html;
-}
 
 function exportData() {
   const d = loadData();
@@ -656,7 +630,7 @@ function renderFnGrid(cat, items) {
       <div class="skin-info">
         <div class="skin-name">${esc(s.name)}</div>
         <div class="skin-meta"><span class="skin-rarity-label ${esc(s.rarity||'')}">${esc(s.rarity||'')}</span>${s.series?`<span class="skin-series-badge" style="color:${seriesColor(s.series)};border-color:${seriesColor(s.series)}55;background:${seriesColor(s.series)}15">${esc(s.series)}</span>`:''}</div>
-        ${((s.variantGroups&&s.variantGroups.length)||(s.variants&&s.variants.length))?`<div style="font-size:.63rem;color:var(--fn);margin-top:3px">${(()=>{const gc=(s.variantGroups||[]).length;const vc=(s.variantGroups||[]).reduce((a,g)=>a+g.variants.length,0)+((s.variants||[]).length);return `${gc?gc+' groupe'+(gc>1?'s':'')+' · ':''}${vc} variante${vc>1?'s':''}`;})()}</div>`:''}
+        ${cat==='skin'&&((s.variantGroups&&s.variantGroups.length)||(s.variants&&s.variants.length))?`<div style="font-size:.63rem;color:var(--fn);margin-top:3px">${(()=>{const gc=(s.variantGroups||[]).length;const vc=(s.variantGroups||[]).reduce((a,g)=>a+g.variants.length,0)+((s.variants||[]).length);return `${gc?gc+' groupe'+(gc>1?'s':'')+' · ':''}${vc} variante${vc>1?'s':''}`;})()}</div>`:''}
         ${cat==='skin'&&s.forFestival?`<div class="festival-tag">🎸 Festival</div>`:''}
         ${s.weight&&s.weight!==5?`<div class="skin-weight-tag">🎲 ×${s.weight}</div>`:''}
         ${s.notes?`<div class="skin-note" title="${esc(s.notes)}">📝 ${esc(s.notes)}</div>`:''}
@@ -669,7 +643,10 @@ function renderFnGrid(cat, items) {
 }
 function fnCardClick(e, card, id, cat) {
   _cardClick(card, ()=>{
-    fnOpenModal(id);
+    if(cat==='skin') { fnOpenModal(id); return; }
+    const db = loadData();
+    const item = (db.items[cat]||[]).find(x=>x.id===id);
+    if(item && item.image) openLightbox(item.image, item.name);
   });
 }
 function fnDeleteItem(cat, id) {
@@ -694,7 +671,7 @@ function fnRarFilter(btn, r) {
   });
 }
 
-// ── Détail d'un item (avec groupes de variantes) ──
+// ── Détail d'un skin (avec groupes de variantes) ──
 function _renderVariantThumb(s, groupId, v) {
   return `
     <div class="vp-thumb-wrap" draggable="true" data-drag-skin="${esc(s.id)}" data-drag-group="${esc(groupId)}" data-drag-var="${esc(v.id)}" title="Glisse vers un autre groupe">
@@ -713,7 +690,7 @@ function _renderVariantThumb(s, groupId, v) {
 function fnOpenModal(id) {
   const _prevScroll = document.getElementById('modal')?.scrollTop || 0;
   const db=loadData();
-  const s=_findItemAny(db,id);
+  const s=(db.items['skin']||[]).find(x=>x.id===id);
   if(!s) return;
   const groups=s.variantGroups||[];
   const ungrouped=s.variants||[];
@@ -723,7 +700,6 @@ function fnOpenModal(id) {
       <div class="variant-group" data-group-id="_ungrouped">
         <div class="variant-group-header">
           <span class="variant-group-title" style="color:var(--text-dim)">🎲 Sans groupe · ${ungrouped.length}</span>
-          ${ungrouped.length>0?`<span style="display:flex;gap:4px"><button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="_ungrouped" data-action="unlock" style="color:var(--mythic)">🔓 Tout débloquer</button><button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="_ungrouped" data-action="clear" style="color:var(--legendary)">🧹 Tout vider</button></span>`:''}
         </div>
         <div class="variant-thumbs" data-drop-group="_ungrouped">
           ${ungrouped.length===0?`<div style="font-size:.7rem;color:var(--text-muted);font-style:italic;padding:8px">Variantes libres, pas besoin de groupe — glisse-en une ici, ou ajoute-en depuis ➕ Ajouter</div>`:''}
@@ -734,14 +710,9 @@ function fnOpenModal(id) {
   const groupsHTML = groups.map(g=>`
       <div class="variant-group" data-group-id="${esc(g.id)}">
         <div class="variant-group-header">
-          <span style="display:flex;align-items:center;gap:6px;min-width:0">
-            <span class="vg-handle" draggable="true" title="Glisse pour réordonner les groupes" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}">⠿</span>
-            <span class="variant-group-title">${esc(g.name)} · ${g.variants.length}</span>
-          </span>
+          <span class="variant-group-title">${esc(g.name)} · ${g.variants.length}</span>
           <span style="display:flex;gap:4px">
             <button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}" data-action="dup" style="color:var(--fn)">📋 Dupliquer</button>
-            <button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}" data-action="unlock" style="color:var(--mythic)">🔓 Tout débloquer</button>
-            <button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}" data-action="clear" style="color:var(--legendary)">🧹 Vider le groupe</button>
             <button class="variant-group-del" data-skin-id="${esc(s.id)}" data-group-id="${esc(g.id)}" data-action="del">🗑 Supprimer le groupe</button>
           </span>
         </div>
@@ -789,17 +760,8 @@ function fnOpenModal(id) {
     document.querySelectorAll('.vp-del-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); fnDeleteVariant(btn.dataset.skinId, btn.dataset.groupId, btn.dataset.varId); }));
     document.querySelectorAll('.variant-group-del[data-action=del]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); fnDeleteVariantGroup(btn.dataset.skinId, btn.dataset.groupId); }));
     document.querySelectorAll('.variant-group-del[data-action=dup]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); fnOpenDuplicateGroupModal(btn.dataset.skinId, btn.dataset.groupId); }));
-    document.querySelectorAll('.variant-group-del[data-action=clear]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); fnClearGroupVariants(btn.dataset.skinId, btn.dataset.groupId); }));
-    document.querySelectorAll('.variant-group-del[data-action=unlock]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); fnUnlockAllInGroup(btn.dataset.skinId, btn.dataset.groupId); }));
 
-    // Glisser-déposer : variantes (réordonner / changer de groupe) et groupes (réordonner)
-    const _clearDropMarks = () => {
-      document.querySelectorAll('.vp-thumb-wrap.drop-before,.vp-thumb-wrap.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));
-      document.querySelectorAll('.variant-group.group-drop-before,.variant-group.group-drop-after').forEach(el=>el.classList.remove('group-drop-before','group-drop-after'));
-      document.querySelectorAll('.variant-thumbs.drag-over').forEach(el=>el.classList.remove('drag-over'));
-    };
-    const _isGroupDrag = e => { const t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t,'application/x-fn-vgroup')!==-1; };
-
+    // Glisser-déposer une variante d'un groupe à un autre
     document.querySelectorAll('.vp-thumb-wrap').forEach(wrap => {
       wrap.addEventListener('dragstart', e => {
         if(e.target.closest('.vp-actions')) { e.preventDefault(); return; }
@@ -809,79 +771,18 @@ function fnOpenModal(id) {
         }));
         wrap.classList.add('dragging');
       });
-      wrap.addEventListener('dragend', () => { wrap.classList.remove('dragging'); _clearDropMarks(); });
+      wrap.addEventListener('dragend', () => wrap.classList.remove('dragging'));
     });
     document.querySelectorAll('.variant-thumbs').forEach(zone => {
-      zone.addEventListener('dragover', e => {
-        if(_isGroupDrag(e)) return; // un groupe qu'on déplace : c'est le groupe qui gère
-        e.preventDefault();
-        zone.classList.add('drag-over');
-        zone.querySelectorAll('.vp-thumb-wrap.drop-before,.vp-thumb-wrap.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));
-        const t = e.target.closest && e.target.closest('.vp-thumb-wrap');
-        if(t && !t.classList.contains('dragging')){
-          const r = t.getBoundingClientRect();
-          t.classList.add(e.clientX > r.left + r.width/2 ? 'drop-after' : 'drop-before');
-        }
-      });
-      zone.addEventListener('dragleave', e => {
-        if(zone.contains(e.relatedTarget)) return;
-        zone.classList.remove('drag-over');
-        zone.querySelectorAll('.vp-thumb-wrap.drop-before,.vp-thumb-wrap.drop-after').forEach(el=>el.classList.remove('drop-before','drop-after'));
-      });
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
       zone.addEventListener('drop', e => {
-        if(_isGroupDrag(e)) return;
         e.preventDefault();
+        zone.classList.remove('drag-over');
         let payload;
-        try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch(err) { _clearDropMarks(); return; }
+        try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch(err) { return; }
         const targetGroupId = zone.dataset.dropGroup;
-        // Position d'insertion : avant/après la vignette sous le curseur, sinon à la fin
-        const wraps = [...zone.querySelectorAll('.vp-thumb-wrap')];
-        const t = e.target.closest && e.target.closest('.vp-thumb-wrap');
-        let toIndex = wraps.length;
-        if(t){ const r = t.getBoundingClientRect(); toIndex = wraps.indexOf(t) + (e.clientX > r.left + r.width/2 ? 1 : 0); }
-        _clearDropMarks();
-        if(payload && targetGroupId) fnMoveVariantToGroup(payload.skinId, payload.groupId, payload.varId, targetGroupId, toIndex);
-      });
-    });
-
-    // Réordonner les groupes en glissant leur poignée ⠿
-    document.querySelectorAll('.vg-handle').forEach(h => {
-      h.addEventListener('dragstart', e => {
-        const grp = h.closest('.variant-group');
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('application/x-fn-vgroup', JSON.stringify({ skinId: h.dataset.skinId, groupId: h.dataset.groupId }));
-        if(grp && e.dataTransfer.setDragImage) { try { e.dataTransfer.setDragImage(grp, 20, 20); } catch(err) {} }
-        if(grp) grp.classList.add('group-dragging');
-      });
-      h.addEventListener('dragend', () => {
-        const grp = h.closest('.variant-group');
-        if(grp) grp.classList.remove('group-dragging');
-        _clearDropMarks();
-      });
-    });
-    document.querySelectorAll('.variant-group[data-group-id]').forEach(grp => {
-      if(grp.dataset.groupId==='_ungrouped') return;
-      grp.addEventListener('dragover', e => {
-        if(!_isGroupDrag(e)) return;
-        e.preventDefault();
-        document.querySelectorAll('.variant-group.group-drop-before,.variant-group.group-drop-after').forEach(el=>el.classList.remove('group-drop-before','group-drop-after'));
-        if(grp.classList.contains('group-dragging')) return;
-        const r = grp.getBoundingClientRect();
-        grp.classList.add(e.clientY > r.top + r.height/2 ? 'group-drop-after' : 'group-drop-before');
-      });
-      grp.addEventListener('dragleave', e => {
-        if(!grp.contains(e.relatedTarget)) grp.classList.remove('group-drop-before','group-drop-after');
-      });
-      grp.addEventListener('drop', e => {
-        if(!_isGroupDrag(e)) return;
-        e.preventDefault();
-        let payload;
-        try { payload = JSON.parse(e.dataTransfer.getData('application/x-fn-vgroup')); } catch(err) { _clearDropMarks(); return; }
-        const groups = [...document.querySelectorAll('.variant-group[data-group-id]')].filter(g=>g.dataset.groupId!=='_ungrouped');
-        const r = grp.getBoundingClientRect();
-        const toIndex = groups.indexOf(grp) + (e.clientY > r.top + r.height/2 ? 1 : 0);
-        _clearDropMarks();
-        fnReorderGroup(payload.skinId, payload.groupId, toIndex);
+        if(payload && targetGroupId) fnMoveVariantToGroup(payload.skinId, payload.groupId, payload.varId, targetGroupId);
       });
     });
   }, 50);
@@ -890,42 +791,25 @@ function _variantBucket(skin, groupId) {
   if(groupId==='_ungrouped') { if(!skin.variants) skin.variants=[]; return {name:'Sans groupe', variants: skin.variants}; }
   return skin.variantGroups.find(g=>g.id===groupId);
 }
-function fnMoveVariantToGroup(skinId, fromGroupId, varId, toGroupId, toIndex) {
+function fnMoveVariantToGroup(skinId, fromGroupId, varId, toGroupId) {
+  if(fromGroupId===toGroupId) return;
   const db = loadData();
-  const skin = _findItemAny(db,skinId);
+  const skin = (db.items['skin']||[]).find(s=>s.id===skinId);
   if(!skin) return;
   const fromGroup = _variantBucket(skin, fromGroupId);
   const toGroup = _variantBucket(skin, toGroupId);
   if(!fromGroup||!toGroup) return;
   const idx = fromGroup.variants.findIndex(v=>v.id===varId);
   if(idx===-1) return;
-  const same = fromGroupId===toGroupId;
-  let to = (toIndex===undefined || toIndex===null) ? toGroup.variants.length : Math.max(0, Math.min(toIndex, toGroup.variants.length));
-  if(same && to>idx) to--;          // l'élément est retiré avant l'insertion : on décale
-  if(same && to===idx) return;      // même place : rien à faire
   const [v] = fromGroup.variants.splice(idx,1);
-  toGroup.variants.splice(to,0,v);
+  toGroup.variants.push(v);
   saveData(db);
-  if(!same) showToast(`Déplacée dans "${toGroup.name}" ✓`);
-  fnOpenModal(skinId);
-}
-function fnReorderGroup(skinId, groupId, toIndex) {
-  const db = loadData();
-  const skin = _findItemAny(db,skinId);
-  if(!skin || !skin.variantGroups) return;
-  const idx = skin.variantGroups.findIndex(g=>g.id===groupId);
-  if(idx===-1) return;
-  let to = Math.max(0, Math.min(toIndex, skin.variantGroups.length));
-  if(to>idx) to--;
-  if(to===idx) return;
-  const [g] = skin.variantGroups.splice(idx,1);
-  skin.variantGroups.splice(to,0,g);
-  saveData(db);
+  showToast(`Déplacée dans "${toGroup.name}" ✓`);
   fnOpenModal(skinId);
 }
 function fnToggleVariantOwned(skinId, groupId, varId) {
   const db = loadData();
-  const skin = _findItemAny(db,skinId);
+  const skin = (db.items['skin']||[]).find(s=>s.id===skinId);
   const group = skin && _variantBucket(skin, groupId);
   const v = group?.variants.find(x=>x.id===varId);
   if(!v) return;
@@ -935,44 +819,22 @@ function fnToggleVariantOwned(skinId, groupId, varId) {
 function fnDeleteVariantGroup(skinId, groupId) {
   if(!confirm('Supprimer ce groupe et toutes ses variantes ?')) return;
   const db = loadData();
-  const skin = _findItemAny(db,skinId);
+  const skin = (db.items['skin']||[]).find(s=>s.id===skinId);
   if(!skin) return;
   skin.variantGroups = skin.variantGroups.filter(g=>g.id!==groupId);
   saveData(db); showToast('Groupe supprimé ✓'); fnOpenModal(skinId);
 }
-function fnClearGroupVariants(skinId, groupId) {
-  const db = loadData();
-  const skin = _findItemAny(db,skinId);
-  const group = skin && _variantBucket(skin, groupId);
-  if(!group) return;
-  const n = group.variants.length;
-  if(!n) return;
-  if(!confirm(`Supprimer les ${n} variante${n>1?'s':''} de "${group.name}" ? Le groupe restera, juste vidé.`)) return;
-  group.variants.length = 0; // vide le tableau en place (garde la référence intacte pour le bucket "Sans groupe")
-  saveData(db); showToast('Groupe vidé ✓'); fnOpenModal(skinId);
-}
-function fnUnlockAllInGroup(skinId, groupId) {
-  const db = loadData();
-  const skin = _findItemAny(db,skinId);
-  const group = skin && _variantBucket(skin, groupId);
-  if(!group) return;
-  const n = group.variants.length;
-  if(!n) return;
-  const alreadyAll = group.variants.every(v=>v.owned);
-  if(alreadyAll) { showToast('Déjà toutes possédées ✓'); return; }
-  group.variants.forEach(v=>{ v.owned=true; }); // mutation en place, marche aussi pour le bucket "Sans groupe"
-  saveData(db); showToast(`${n} variante${n>1?'s':''} débloquée${n>1?'s':''} ✓`); fnOpenModal(skinId);
-}
 function fnOpenDuplicateGroupModal(skinId, groupId) {
   const db = loadData();
-  const skin = _findItemAny(db,skinId);
+  const skins = db.items['skin']||[];
+  const skin = skins.find(s=>s.id===skinId);
   const group = skin?.variantGroups.find(g=>g.id===groupId);
   if(!group) return;
-  const skinOpts = _itemOptionsHtml(db,'',skinId);
+  const skinOpts = skins.map(s=>`<option value="${esc(s.id)}" ${s.id===skinId?'selected':''}>${esc(s.name)}</option>`).join('');
   openModal(`Dupliquer : ${esc(group.name)}`, `
     <div style="display:flex;flex-direction:column;gap:14px">
       <p style="color:var(--text-muted);font-size:.82rem;margin:0">Recrée les ${group.variants.length} mêmes noms de variante (${group.variants.map(v=>esc(v.name)).join(', ')}) — soit dans un nouveau groupe, soit ajoutées directement dans un groupe déjà existant.</p>
-      <div class="form-group"><label>Item cible</label><select id="dup-group-skin" onchange="_populateDupGroupTarget('${esc(skinId)}','${esc(groupId)}')">${skinOpts}</select></div>
+      <div class="form-group"><label>Skin cible</label><select id="dup-group-skin" onchange="_populateDupGroupTarget('${esc(skinId)}','${esc(groupId)}')">${skinOpts}</select></div>
       <div class="form-group">
         <label>Où les mettre ?</label>
         <select id="dup-group-target" onchange="_dupGroupTargetChanged()"></select>
@@ -992,7 +854,7 @@ function _populateDupGroupTarget(sourceSkinId, sourceGroupId) {
   const sel = document.getElementById('dup-group-target');
   if(!sel||!targetSkinId) return;
   const db = loadData();
-  const targetSkin = _findItemAny(db,targetSkinId);
+  const targetSkin = (db.items['skin']||[]).find(s=>s.id===targetSkinId);
   const otherGroups = (targetSkin?.variantGroups||[]).filter(g=>!(targetSkinId===sourceSkinId && g.id===sourceGroupId));
   sel.innerHTML = `<option value="">➕ Créer un nouveau groupe</option>` +
     otherGroups.map(g=>`<option value="${esc(g.id)}">Ajouter dans "${esc(g.name)}" (${g.variants.length} variantes)</option>`).join('');
@@ -1010,10 +872,10 @@ function fnSaveDuplicateGroup(skinId, groupId) {
   const clearImg = document.getElementById('dup-group-clear-img')?.checked;
   const resetOwned = document.getElementById('dup-group-reset-owned')?.checked;
   const db = loadData();
-  const sourceSkin = _findItemAny(db,skinId);
-  const targetSkin = _findItemAny(db,targetSkinId);
+  const sourceSkin = (db.items['skin']||[]).find(s=>s.id===skinId);
+  const targetSkin = (db.items['skin']||[]).find(s=>s.id===targetSkinId);
   const sourceGroup = sourceSkin?.variantGroups.find(g=>g.id===groupId);
-  if(!sourceGroup||!targetSkin) { showToast('Item ou groupe introuvable','error'); return; }
+  if(!sourceGroup||!targetSkin) { showToast('Skin ou groupe introuvable','error'); return; }
   const clonedVariants = sourceGroup.variants.map(v=>({
     id: generateId('fnv'),
     name: v.name,
@@ -1040,7 +902,7 @@ function fnSaveDuplicateGroup(skinId, groupId) {
 function fnDeleteVariant(skinId, groupId, varId) {
   if(!confirm('Supprimer cette variante ?')) return;
   const db = loadData();
-  const skin = _findItemAny(db,skinId);
+  const skin = (db.items['skin']||[]).find(s=>s.id===skinId);
   const group = skin && _variantBucket(skin, groupId);
   if(!group) return;
   const idx = group.variants.findIndex(v=>v.id===varId);
@@ -1050,7 +912,7 @@ function fnDeleteVariant(skinId, groupId, varId) {
 }
 function fnEditVariant(skinId, groupId, varId) {
   const db = loadData();
-  const skin = _findItemAny(db,skinId);
+  const skin = (db.items['skin']||[]).find(s=>s.id===skinId);
   const group = skin && _variantBucket(skin, groupId);
   const v = group?.variants.find(x=>x.id===varId);
   if(!v) return;
@@ -1071,7 +933,7 @@ function fnSaveVariantEdit(skinId, groupId, varId) {
   const owned = document.getElementById('edit-var-owned')?.checked;
   if(!name) { showToast('Le nom est requis','error'); return; }
   const db = loadData();
-  const skin = _findItemAny(db,skinId);
+  const skin = (db.items['skin']||[]).find(s=>s.id===skinId);
   const group = skin && _variantBucket(skin, groupId);
   const v = group?.variants.find(x=>x.id===varId);
   if(!v) return;
@@ -1156,11 +1018,11 @@ function renderAdd(){
 
     <div class="form-section">
       <div class="form-section-title">🗂️ Créer un groupe de variantes</div>
-      <p style="color:var(--text-muted);font-size:.83rem;margin-bottom:16px">Un groupe = une section dans le détail de l'item, comme "Style", "Lunettes de soleil", "Veste"... Le nom est entièrement à toi.</p>
+      <p style="color:var(--text-muted);font-size:.83rem;margin-bottom:16px">Un groupe = une section dans le détail du skin, comme "Style", "Lunettes de soleil", "Veste"... Le nom est entièrement à toi.</p>
       <div class="form-row">
         <div class="form-group">
-          <label>Item (skin, pioche, planeur...)</label>
-          <select id="fn-group-parent"><option value="">-- Choisir un item --</option></select>
+          <label>Skin</label>
+          <select id="fn-group-parent"><option value="">-- Choisir un skin --</option></select>
         </div>
         <div class="form-group">
           <label>Nom du groupe *</label>
@@ -1176,12 +1038,12 @@ function renderAdd(){
       <div class="form-section-title">🔗 Ajouter une variante dans un groupe</div>
       <div class="form-row">
         <div class="form-group">
-          <label>Item (skin, pioche, planeur...)</label>
-          <select id="fn-var-parent" onchange="_populateFNGroupSelect()"><option value="">-- Choisir un item --</option></select>
+          <label>Skin</label>
+          <select id="fn-var-parent" onchange="_populateFNGroupSelect()"><option value="">-- Choisir un skin --</option></select>
         </div>
         <div class="form-group">
           <label>Groupe</label>
-          <select id="fn-var-group"><option value="">-- Choisis d'abord un item --</option></select>
+          <select id="fn-var-group"><option value="">-- Choisis d'abord un skin --</option></select>
         </div>
       </div>
       <div class="form-row">
@@ -1214,8 +1076,8 @@ function renderAdd(){
       <p style="color:var(--text-muted);font-size:.83rem;margin-bottom:16px">Colle une liste de liens d'images (un par ligne). 3 formats possibles : juste l'URL (deviné depuis le nom du fichier) · <code>Nom = URL</code> · ou <code>Groupe = Nom = URL</code> si plusieurs groupes ont une variante du même nom (ex: "avec chapeau" dans "Doré" ET "De soirée") — utilise ce dernier pour lever l'ambiguïté. Vérifie/corrige les correspondances avant de valider.</p>
       <div class="form-row">
         <div class="form-group">
-          <label>Item (skin, pioche, planeur...)</label>
-          <select id="fn-bulk-parent" onchange="fnBulkClearPreview()"><option value="">-- Choisir un item --</option></select>
+          <label>Skin</label>
+          <select id="fn-bulk-parent" onchange="fnBulkClearPreview()"><option value="">-- Choisir un skin --</option></select>
         </div>
       </div>
       <div class="form-row single">
@@ -1234,7 +1096,7 @@ Doré = Avec chapeau = https://.../chap2.png"></textarea>
 
     <div class="form-section">
       <div class="form-section-title">🧹 Nettoyer les variantes sans image</div>
-      <p style="color:var(--text-muted);font-size:.83rem;margin-bottom:16px">Supprime en une fois toutes les variantes qui n'ont pas d'image, sur tous les items (groupées ou non) — pratique pour effacer les entrées cadenas restées vides après un import.</p>
+      <p style="color:var(--text-muted);font-size:.83rem;margin-bottom:16px">Supprime en une fois toutes les variantes qui n'ont pas d'image, sur tous les skins (groupées ou non) — pratique pour effacer les entrées cadenas restées vides après un import.</p>
       <div class="btn-row">
         <button type="button" class="btn btn-ghost" onclick="fnScanEmptyVariants()">🔍 Analyser toute la collection</button>
       </div>
@@ -1243,7 +1105,7 @@ Doré = Avec chapeau = https://.../chap2.png"></textarea>
 }
 function fnScanEmptyVariants(){
   const db=loadData();
-  const skins=_allItems(db);
+  const skins=db.items['skin']||[];
   const perSkin=[];
   let total=0;
   skins.forEach(s=>{
@@ -1268,7 +1130,7 @@ function fnScanEmptyVariants(){
 }
 function fnDeleteEmptyVariants(){
   const db=loadData();
-  const skins=_allItems(db);
+  const skins=db.items['skin']||[];
   let total=0;
   skins.forEach(s=>{
     (s.variantGroups||[]).forEach(g=>{ total += (g.variants||[]).filter(v=>!v.image).length; });
@@ -1309,12 +1171,12 @@ function _fnExtractNameFromUrl(url){
 function fnBulkPreviewImages(){
   const skinId=document.getElementById('fn-bulk-parent')?.value;
   const raw=document.getElementById('fn-bulk-urls')?.value||'';
-  if(!skinId){ showToast('Choisis un item','error'); return; }
+  if(!skinId){ showToast('Choisis un skin','error'); return; }
   const db=loadData();
-  const skin=_findItemAny(db,skinId);
-  if(!skin){ showToast('Item introuvable','error'); return; }
+  const skin=(db.items['skin']||[]).find(s=>s.id===skinId);
+  if(!skin){ showToast('Skin introuvable','error'); return; }
   const variants=_fnAllVariantsOf(skin);
-  if(!variants.length){ showToast("Cet item n'a aucune variante enregistrée",'error'); return; }
+  if(!variants.length){ showToast("Ce skin n'a aucune variante enregistrée",'error'); return; }
   const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
   if(!lines.length){ showToast('Colle au moins un lien','error'); return; }
 
@@ -1385,8 +1247,8 @@ function fnBulkPreviewImages(){
 }
 function fnBulkApplyImages(skinId){
   const db=loadData();
-  const skin=_findItemAny(db,skinId);
-  if(!skin){ showToast('Item introuvable','error'); return; }
+  const skin=(db.items['skin']||[]).find(s=>s.id===skinId);
+  if(!skin){ showToast('Skin introuvable','error'); return; }
   const rows=document.querySelectorAll('#fn-bulk-preview .fn-bulk-row');
   let count=0;
   rows.forEach(row=>{
@@ -1407,7 +1269,8 @@ function fnBulkApplyImages(skinId){
 }
 function _populateFNSkinSelect(){
   const db=loadData();
-  const opts=_itemOptionsHtml(db,'-- Choisir un item --');
+  const skins=db.items['skin']||[];
+  const opts='<option value="">-- Choisir un skin --</option>'+skins.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
   const sel1=document.getElementById('fn-group-parent'); if(sel1) sel1.innerHTML=opts;
   const sel2=document.getElementById('fn-var-parent'); if(sel2) sel2.innerHTML=opts;
   const sel3=document.getElementById('fn-bulk-parent'); if(sel3) sel3.innerHTML=opts;
@@ -1416,19 +1279,19 @@ function _populateFNGroupSelect(){
   const skinId=document.getElementById('fn-var-parent')?.value;
   const groupSel=document.getElementById('fn-var-group');
   if(!groupSel) return;
-  if(!skinId){ groupSel.innerHTML='<option value="">-- Choisis d\'abord un item --</option>'; return; }
+  if(!skinId){ groupSel.innerHTML='<option value="">-- Choisis d\'abord un skin --</option>'; return; }
   const db=loadData();
-  const skin=_findItemAny(db,skinId);
+  const skin=(db.items['skin']||[]).find(s=>s.id===skinId);
   const groups=skin?.variantGroups||[];
   groupSel.innerHTML='<option value="">🎲 Sans groupe (variante libre)</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
 }
 function saveFNVariantGroup(){
   const parentId=document.getElementById('fn-group-parent')?.value;
   const name=document.getElementById('fn-group-name')?.value.trim();
-  if(!parentId||!name){showToast('Choisis un item et donne un nom de groupe','error');return;}
+  if(!parentId||!name){showToast('Choisis un skin et donne un nom de groupe','error');return;}
   const db=loadData();
-  const skin=_findItemAny(db,parentId);
-  if(!skin){showToast('Item introuvable','error');return;}
+  const skin=(db.items['skin']||[]).find(s=>s.id===parentId);
+  if(!skin){showToast('Skin introuvable','error');return;}
   if(!skin.variantGroups) skin.variantGroups=[];
   skin.variantGroups.push({id:generateId('vg'), name, variants:[]});
   saveData(db); showToast('Groupe créé ✓');
@@ -1441,10 +1304,10 @@ function saveFNVariant(){
   const name=document.getElementById('fn-var-name')?.value.trim();
   const image=document.getElementById('fn-var-img')?.value.trim();
   const owned=document.getElementById('fn-var-owned')?.checked;
-  if(!parentId||!name){showToast('Choisis un item et donne un nom','error');return;}
+  if(!parentId||!name){showToast('Choisis un skin et donne un nom','error');return;}
   const db=loadData();
-  const skin=_findItemAny(db,parentId);
-  if(!skin){showToast('Item introuvable','error');return;}
+  const skin=(db.items['skin']||[]).find(s=>s.id===parentId);
+  if(!skin){showToast('Skin introuvable','error');return;}
   let targetArr;
   if(groupId) {
     const group = skin.variantGroups.find(g=>g.id===groupId);
@@ -1593,47 +1456,31 @@ function doRandFN(){
   }
   const c=document.getElementById('fn-rand-results');
   if(!results.length){c.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="icon">😅</div><p>Aucun item dans les catégories sélectionnées.<br>Ajoute des skins d'abord !</p></div>`;return;}
+  const _streamEntries=[];
   c.innerHTML=results.map(({cat,item})=>{
-    const allVariantsRaw = [
-      ...(item.variantGroups||[]).flatMap(g=>g.variants.map(v=>({...v, groupName:g.name, groupId:g.id, siblings:g.variants}))),
-      ...(item.variants||[]).map(v=>({...v, groupName:'Sans groupe', groupId:'_ungrouped', siblings:item.variants}))
-    ];
+    const allVariantsRaw = cat==='skin' ? [
+      ...(item.variantGroups||[]).flatMap(g=>g.variants.map(v=>({...v, groupName:g.name}))),
+      ...(item.variants||[]).map(v=>({...v, groupName:'Sans groupe'}))
+    ] : [];
     const allVariants = allVariantsRaw.filter(v=>v.owned);
     const hasVariants = allVariants.length>0;
     const variant = hasVariants ? rand(allVariants) : null;
-    let variantSection = '';
-    if(hasVariants){
-      const isFree = variant.groupId==='_ungrouped';
-      const gLabel = isFree ? 'Variante libre' : variant.groupName;
-      const gColor = isFree ? 'var(--text-dim)' : seriesColor(variant.groupName);
-      const ownedInGroup = variant.siblings.filter(x=>x.owned).length;
-      const imgBox = variant.image
-        ? `<img class="rand-var-img" data-img="${esc(variant.image)}" data-name="${esc(item.name+' — '+gLabel+' › '+variant.name)}" src="${esc(variant.image)}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:12px;border:2px solid var(--mythic);box-shadow:0 0 16px rgba(255,215,0,.25);cursor:zoom-in" onerror="this.style.display='none'">`
-        : `<div style="width:100%;aspect-ratio:1/1;border-radius:12px;border:2px solid var(--mythic);background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:3rem">⚡</div>`;
-      const strip = variant.siblings.length>1 ? `
-        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px">
-          ${variant.siblings.map(sv=>{
-            const picked = sv.id===variant.id;
-            const thumb = sv.image
-              ? `<img src="${esc(sv.image)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`
-              : `<span style="font-size:.8rem">⚡</span>`;
-            return `<div title="${esc(sv.name)}" style="width:38px;height:38px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg4);border:2px solid ${picked?'var(--mythic)':'transparent'};opacity:${picked?'1':(sv.owned?'.55':'.25')};${picked?'box-shadow:0 0 8px rgba(255,215,0,.45)':''}">${thumb}</div>`;
-          }).join('')}
-        </div>` : '';
-      variantSection = `
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-        <div style="font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fn);margin-bottom:8px;font-weight:700">✨ Variante suggérée</div>
-        <div style="position:relative">
-          ${imgBox}
-          <span style="position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 10px;border-radius:20px;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${gColor};background:rgba(7,7,10,.82);border:1px solid ${gColor};backdrop-filter:blur(6px)">${isFree?'🎲':'📂'} ${esc(gLabel)}</span>
+    _streamEntries.push({ name:item.name, type:(FN_CATS[cat]&&FN_CATS[cat].label)||cat, rarity:item.rarity||'',
+      color:(getComputedStyle(document.documentElement).getPropertyValue('--'+String(item.rarity||'common').toLowerCase()).trim()||'#777788'),
+      variant:variant?variant.name:'', image:item.image||'', hero:item.series||'' });
+    const variantSection = hasVariants ? `
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+        <div style="font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fn);margin-bottom:8px;font-weight:600">✨ ${esc(variant.groupName)} suggéré</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          ${variant.image
+            ? `<img src="${esc(variant.image)}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border2);box-shadow:0 0 0 2px var(--mythic)" loading="lazy" onerror="this.style.display='none'">`
+            : `<div style="width:70px;height:70px;border-radius:8px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:2rem">⚡</div>`}
+          <div>
+            <div style="font-size:.88rem;color:var(--text);font-weight:600">${esc(variant.name)}</div>
+            <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">${allVariants.length} variante${allVariants.length>1?'s':''} possédée${allVariants.length>1?'s':''}</div>
+          </div>
         </div>
-        <div style="font-size:1.02rem;color:var(--text);font-weight:700;margin-top:9px;font-family:'Rajdhani',sans-serif;letter-spacing:.03em">${esc(variant.name)}</div>
-        <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">${ownedInGroup}/${variant.siblings.length} possédée${ownedInGroup>1?'s':''} dans « ${esc(gLabel)} »</div>
-        ${strip}
-      </div>`;
-    } else if(allVariantsRaw.length>0){
-      variantSection = `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)">Aucune variante possédée pour ce skin.</div>`;
-    }
+      </div>` : (allVariantsRaw.length>0 ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)">Aucune variante possédée pour ce skin.</div>` : '');
     return `
     <div class="rand-result-card" data-rarity="${esc(item.rarity||'')}" data-img="${esc(item.image||'')}" data-name="${esc(item.name)}" style="${item.image?'cursor:zoom-in':''}">
       ${item.image?`<img src="${esc(item.image)}" class="rand-result-img" loading="lazy" onerror="this.style.display='none'">`:`<div class="rand-result-img no-img-big">${FN_CATS[cat]?.icon||'🎮'}</div>`}
@@ -1647,12 +1494,10 @@ function doRandFN(){
       </div>
     </div>`;
   }).join('');
+  streamSend(_streamEntries);
   c.querySelectorAll('.rand-result-card').forEach(card=>{
     const img = card.dataset.img, nm = card.dataset.name;
     if(img) card.addEventListener('click', ()=>openLightbox(img, nm));
-  });
-  c.querySelectorAll('.rand-var-img').forEach(el=>{
-    el.addEventListener('click', e=>{ e.stopPropagation(); openLightbox(el.dataset.img, el.dataset.name); });
   });
 }
 
@@ -1732,6 +1577,169 @@ function deleteSelected() {
 // ═══════════════════════════════════════════════════════
 //  INIT
 // ═══════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════
+   STREAM — envoi du tirage vers Streamer.bot (chat + widget OBS)
+   ═══════════════════════════════════════════════════════ */
+const STREAM_KEY = 'fnvault_stream';
+const STREAM_GAME = 'Fortnite';
+const STREAM_ACCENT_VAR = 'fn';
+const STREAM_DEFAULT = { enabled:false, host:'127.0.0.1', port:'8080', password:'', action:'Vault Tirage' };
+const STREAM_CSHARP = 'using System;\npublic class CPHInline\n{\n    public bool Execute()\n    {\n        if (args.ContainsKey("vaultJson"))\n            CPH.WebsocketBroadcastJson(args["vaultJson"].ToString());\n        return true;\n    }\n}';
+let _sb = { ws:null, ready:false, queue:[], status:'off', msg:'' };
+
+function streamCfg(){
+  try{ return Object.assign({}, STREAM_DEFAULT, JSON.parse(localStorage.getItem(STREAM_KEY)||'{}')); }
+  catch(e){ return Object.assign({}, STREAM_DEFAULT); }
+}
+function streamSaveCfg(c){ localStorage.setItem(STREAM_KEY, JSON.stringify(c)); }
+
+async function _sbHash(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  let bin = ''; new Uint8Array(buf).forEach(b=>{ bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function _sbStatusHtml(){
+  const map = { off:['#5a5a68','Déconnecté'], connecting:['#ffb93d','Connexion…'], ok:['#43d17f','Connecté à Streamer.bot'], error:['#f2544f', _sb.msg||'Erreur'] };
+  const m = map[_sb.status] || map.off;
+  return '<span class="stream-dot" style="background:'+m[0]+'"></span>'+esc(m[1]);
+}
+function _sbSetStatus(s, msg){
+  _sb.status = s; _sb.msg = msg || '';
+  const el = document.getElementById('stream-status');
+  if(el) el.innerHTML = _sbStatusHtml();
+}
+function _sbReady(){
+  _sb.ready = true; _sbSetStatus('ok');
+  const q = _sb.queue.splice(0);
+  q.forEach(m=>{ try{ _sb.ws.send(m); }catch(e){} });
+}
+function streamDisconnect(){
+  if(_sb.ws){ try{ _sb.ws.onclose = null; _sb.ws.close(); }catch(e){} }
+  _sb.ws = null; _sb.ready = false;
+}
+function streamConnect(){
+  if(_sb.ws && (_sb.ws.readyState===0 || _sb.ws.readyState===1)) return;
+  const cfg = streamCfg();
+  _sb.ready = false; _sbSetStatus('connecting');
+  let ws;
+  try{ ws = new WebSocket('ws://'+cfg.host+':'+cfg.port+'/'); }
+  catch(e){ _sbSetStatus('error','Adresse invalide'); return; }
+  _sb.ws = ws;
+  ws.onmessage = async ev=>{
+    let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.request==='Hello'){
+      if(m.authentication){
+        if(!cfg.password){ _sbSetStatus('error','Mot de passe requis'); ws.close(); return; }
+        try{
+          const secret = await _sbHash(cfg.password + m.authentication.salt);
+          const auth = await _sbHash(secret + m.authentication.challenge);
+          ws.send(JSON.stringify({ request:'Authenticate', id:'vault-auth', authentication:auth }));
+        }catch(e){ _sbSetStatus('error','Authentification impossible (page non sécurisée ?)'); ws.close(); }
+      } else { _sbReady(); }
+      return;
+    }
+    if(m.id==='vault-auth'){
+      if(m.status==='ok') _sbReady(); else { _sbSetStatus('error','Mot de passe refusé'); ws.close(); }
+      return;
+    }
+    if(m.id && String(m.id).indexOf('vault-draw')===0 && m.status==='error'){
+      showToast('Streamer.bot : action « '+cfg.action+' » introuvable ou désactivée','error');
+    }
+  };
+  ws.onerror = ()=>{ _sbSetStatus('error','Connexion impossible (Streamer.bot lancé ? serveur WebSocket démarré ?)'); };
+  ws.onclose = ()=>{ _sb.ready = false; if(_sb.status!=='error') _sbSetStatus('off'); };
+}
+
+/* entries : [{ name, type, rarity, color, variant, image, hero }] */
+function streamSend(entries, force){
+  const cfg = streamCfg();
+  if((!cfg.enabled && !force) || !entries || !entries.length) return;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--'+STREAM_ACCENT_VAR).trim() || '#ffffff';
+  const items = entries.map(e=>({
+    name: e.name || '', type: e.type || '', rarity: e.rarity || '', color: e.color || '#ffffff',
+    variant: e.variant || '', hero: e.hero || '',
+    image: (e.image && e.image.indexOf('data:')!==0) ? e.image : ''
+  }));
+  const chat = ('🎲 ' + STREAM_GAME + ' — ' + items.map(i=>
+    i.name + ' (' + [i.type, i.rarity].filter(Boolean).join(' · ') + (i.variant ? ' · Variante : '+i.variant : '') + ')'
+  ).join(' | ')).slice(0, 450);
+  const f = items[0];
+  const msg = JSON.stringify({
+    request:'DoAction', id:'vault-draw-'+Date.now(), action:{ name:cfg.action },
+    args:{
+      vaultGame:STREAM_GAME, vaultCount:items.length, vaultChat:chat,
+      vaultJson:JSON.stringify({ event:'vaultDraw', game:STREAM_GAME, accent:accent, items:items }),
+      vaultName:f.name, vaultType:f.type, vaultRarity:f.rarity, vaultVariant:f.variant, vaultHero:f.hero, vaultImage:f.image
+    }
+  });
+  if(_sb.ready && _sb.ws && _sb.ws.readyState===1){ _sb.ws.send(msg); }
+  else { _sb.queue = _sb.queue.slice(-2); _sb.queue.push(msg); streamConnect(); }
+}
+
+function streamOpenModal(){
+  const c = streamCfg();
+  openModal('📡 Stream — Streamer.bot', `
+    <div class="form-section">
+      <label class="stream-toggle"><input type="checkbox" id="st-enabled" ${c.enabled?'checked':''}> Envoyer chaque tirage du randomizer à Streamer.bot</label>
+      <div class="form-row" style="margin-top:14px">
+        <div class="form-group"><label>Adresse</label><input type="text" id="st-host" value="${esc(c.host)}"></div>
+        <div class="form-group"><label>Port</label><input type="text" id="st-port" value="${esc(c.port)}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Mot de passe (si défini)</label><input type="password" id="st-pass" value="${esc(c.password)}" autocomplete="off"></div>
+        <div class="form-group"><label>Nom de l'action</label><input type="text" id="st-action" value="${esc(c.action)}"></div>
+      </div>
+      <div id="stream-status" style="font-size:.78rem;color:var(--text-dim);display:flex;align-items:center;gap:8px">${_sbStatusHtml()}</div>
+    </div>
+    <details class="stream-help">
+      <summary>Comment le brancher dans Streamer.bot ?</summary>
+      <ol>
+        <li><b>Servers/Clients → WebSocket Server</b> : coche <i>Auto Start</i> puis <i>Start Server</i> (port 8080 par défaut).</li>
+        <li>Crée une action avec <b>exactement</b> le nom ci-dessus.</li>
+        <li>Sous-action 1 (chat) : <b>Twitch → Chat → Send Message</b> avec <code>%vaultChat%</code></li>
+        <li>Sous-action 2 (widget) : <b>Core → C# → Execute C# Code</b>, colle le code ci-dessous, <i>Save and Compile</i>.</li>
+        <li>OBS : source <b>Navigateur</b> → <i>Fichier local</i> → <code>vault-widget.html</code>.</li>
+      </ol>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="streamCopyCode()">📋 Copier le code C#</button>
+    </details>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal()">Fermer</button>
+      <button class="btn btn-ghost" onclick="streamSaveFromModal(true)">🧪 Enregistrer &amp; tester</button>
+      <button class="btn btn-primary" onclick="streamSaveFromModal(false)">Enregistrer</button>
+    </div>`);
+}
+function streamCopyCode(){
+  const done = ()=>showToast('Code C# copié ✓');
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(STREAM_CSHARP).then(done, ()=>showToast('Copie impossible','error')); }
+  else{
+    const ta = document.createElement('textarea'); ta.value = STREAM_CSHARP; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ showToast('Copie impossible','error'); }
+    document.body.removeChild(ta);
+  }
+}
+function streamSaveFromModal(test){
+  const cfg = {
+    enabled: document.getElementById('st-enabled').checked,
+    host: document.getElementById('st-host').value.trim() || STREAM_DEFAULT.host,
+    port: document.getElementById('st-port').value.trim() || STREAM_DEFAULT.port,
+    password: document.getElementById('st-pass').value,
+    action: document.getElementById('st-action').value.trim() || STREAM_DEFAULT.action
+  };
+  if(test) cfg.enabled = true;
+  streamSaveCfg(cfg);
+  streamDisconnect();
+  if(cfg.enabled) streamConnect();
+  if(test){
+    document.getElementById('st-enabled').checked = true;
+    streamSend([{ name:'Tirage de test', type:'Test', rarity:'Légendaire', color:'#ffb93d', variant:'Variante exemple', image:'', hero:STREAM_GAME }], true);
+    showToast('Test envoyé à Streamer.bot');
+  } else {
+    showToast('Réglages stream enregistrés ✓');
+    closeModal();
+  }
+}
+if(streamCfg().enabled) streamConnect();
+
 window.addEventListener('keydown', e => { if(e.key==='Escape'){ closeModal(); closeLightbox(); } });
 navigate('home');
 </script>
