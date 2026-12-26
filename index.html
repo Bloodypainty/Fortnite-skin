@@ -273,6 +273,49 @@ input[type=password]:focus{border-color:rgba(255,255,255,.3)}
 .stream-help summary{cursor:pointer;font-weight:600;color:var(--text)}
 .stream-help ol{margin:10px 0 12px 18px;display:flex;flex-direction:column;gap:6px}
 .stream-help code{background:var(--bg4);padding:1px 6px;border-radius:5px;font-size:.76rem;color:var(--text)}
+/* PALETTES & COULEURS */
+.nav-item[data-page=palettes] .nav-dot{background:linear-gradient(135deg,var(--legendary),var(--epic))}
+.nav-item.active[data-page=palettes]{border-color:rgba(183,110,240,.25);background:linear-gradient(90deg,rgba(183,110,240,.08),transparent)}
+.pal-list{display:flex;flex-direction:column;gap:14px}
+.pal-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px}
+.pal-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.pal-card-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:.04em}
+.pal-strip{display:flex;flex-wrap:wrap;gap:6px}
+.pal-chip{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.18)}
+.pal-row{display:grid;grid-template-columns:40px 96px 1fr 30px;gap:8px;align-items:center;margin-bottom:7px}
+.pal-pick{width:40px;height:34px;padding:0;border:1px solid var(--border2);border-radius:8px;background:var(--bg4);cursor:pointer}
+#pal-bulk{font-family:monospace;font-size:.82rem}
+.ce-x{width:30px;height:30px;border-radius:7px;border:1px solid var(--border2);background:var(--bg4);color:var(--text-dim);cursor:pointer;font-size:.8rem;flex-shrink:0}
+.ce-x:hover{background:rgba(220,50,50,.3);color:#ffb0b0}
+.ce-hint{font-size:.7rem;color:var(--text-muted);font-weight:400}
+.ce-warn{background:rgba(255,185,61,.08);border:1px solid rgba(255,185,61,.3);border-radius:var(--r);padding:10px 14px;font-size:.8rem;color:var(--text-dim);margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ce-part{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:14px;margin-bottom:12px}
+.ce-part-head,.ce-ch-head{display:grid;gap:8px;align-items:center;margin-bottom:10px}
+.ce-part-head{grid-template-columns:1fr 1fr 30px}
+.ce-ch-head{grid-template-columns:1fr 1fr 30px}
+.ce-ch{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:8px}
+.ce-det summary{cursor:pointer;font-size:.78rem;color:var(--text-dim);padding:2px 0}
+.ce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:7px;margin-top:10px}
+.ce-sw{aspect-ratio:1;border-radius:9px;border:2px solid rgba(255,255,255,.15);cursor:pointer;position:relative;transition:.15s}
+.ce-sw:hover{transform:scale(1.08)}
+.ce-sw.locked{opacity:.55}
+.ce-sw.locked::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;background:rgba(10,10,20,.45);border-radius:7px}
+.ce-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.ce-copy{max-width:260px}
+.ce-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:18px;font-size:.88rem}
+.look-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.look-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fn);font-weight:600;margin-bottom:8px}
+.look-row{display:flex;align-items:center;gap:8px;padding:5px 0;flex-wrap:wrap}
+.look-part{font-weight:600;font-size:.82rem;min-width:70px}
+.look-style{color:var(--text-muted);font-weight:400}
+.look-cols{display:flex;gap:10px;flex-wrap:wrap;flex:1}
+.look-c{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;color:var(--text-dim)}
+.look-dot{width:15px;height:15px;border-radius:5px;border:1px solid rgba(255,255,255,.35);display:inline-block}
+.look-thumb{width:34px;height:34px;border-radius:7px;object-fit:cover;border:1px solid var(--border2)}
+.look-btn{background:var(--bg4);border:1px solid var(--border2);color:var(--text-dim);border-radius:7px;padding:3px 9px;font-size:.7rem;cursor:pointer;letter-spacing:0;text-transform:none;font-weight:600}
+.look-btn:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+.look-lock{background:none;border:none;cursor:pointer;font-size:.9rem;padding:0 2px;opacity:.6}
+.look-lock.on{opacity:1}
 </style>
 </head>
 <body>
@@ -291,6 +334,7 @@ input[type=password]:focus{border-color:rgba(255,255,255,.3)}
     <nav class="sidebar-nav">
       <div class="nav-item" data-page="random" onclick="navigate('random')"><div class="nav-dot"></div>🎲 Randomizer</div>
       <div class="nav-item" data-page="add" onclick="navigate('add')"><div class="nav-dot"></div>➕ Ajouter</div>
+      <div class="nav-item" data-page="palettes" onclick="navigate('palettes')"><div class="nav-dot"></div>🎨 Palettes</div>
     </nav>
     <div class="sidebar-bottom">
       <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Exporter</button>
@@ -339,7 +383,8 @@ const FN_CATS = {
 };
 const DEFAULT_DATA = {
   series: ["Icon Series","Marvel Series","DC Series","Gaming Legends","Star Wars","Lego","Collab"],
-  items: {} // { skin: [], back_bling: [], pickaxe: [], ... }
+  items: {}, // { skin: [], back_bling: [], pickaxe: [], ... }
+  palettes: [] // [{ id, name, colors:[{id,hex,name}] }]
 };
 
 function loadData() {
@@ -349,6 +394,7 @@ function loadData() {
     const saved = JSON.parse(raw);
     if(!saved.items) saved.items={};
     if(!saved.series) saved.series=[...DEFAULT_DATA.series];
+    if(!Array.isArray(saved.palettes)) saved.palettes=[];
     // Migration : anciennes variantes à plat -> groupe "Variantes" par défaut
     // (une seule fois : ensuite s.variants sert de bac "sans groupe" pour les nouvelles variantes libres)
     (saved.items.skin||[]).forEach(s=>{
@@ -383,7 +429,7 @@ function importData(file) {
       try {
         const raw = JSON.parse(e.target.result);
         let d;
-        if(raw && raw.items && typeof raw.items==='object') { d = { series: raw.series||[...DEFAULT_DATA.series], items: raw.items }; }
+        if(raw && raw.items && typeof raw.items==='object') { d = { series: raw.series||[...DEFAULT_DATA.series], items: raw.items, palettes: Array.isArray(raw.palettes)?raw.palettes:[] }; }
         else if(raw && raw.fortnite && raw.fortnite.items) { d = { series: raw.fortnite.series||[...DEFAULT_DATA.series], items: raw.fortnite.items }; }
         else { throw new Error("Format non reconnu (ni export FN Vault, ni export SkinVault avec une section fortnite)"); }
         saveData(d); res(d);
@@ -413,6 +459,7 @@ function navigate(page) {
     case 'home':       c.innerHTML = renderHome(); break;
     case 'collection': c.innerHTML = renderFN(); break;
     case 'random':      c.innerHTML = renderRandom(); break;
+    case 'palettes':    c.innerHTML = renderPalettes(); break;
     case 'add':          c.innerHTML = renderAdd(); setTimeout(_populateFNSkinSelect,50); break;
     default: c.innerHTML='<p>404</p>';
   }
@@ -630,6 +677,7 @@ function renderFnGrid(cat, items) {
       <div class="skin-info">
         <div class="skin-name">${esc(s.name)}</div>
         <div class="skin-meta"><span class="skin-rarity-label ${esc(s.rarity||'')}">${esc(s.rarity||'')}</span>${s.series?`<span class="skin-series-badge" style="color:${seriesColor(s.series)};border-color:${seriesColor(s.series)}55;background:${seriesColor(s.series)}15">${esc(s.series)}</span>`:''}</div>
+        ${cat==='skin'&&s.custom&&s.custom.parts&&s.custom.parts.length?`<div style="font-size:.63rem;color:var(--epic);margin-top:3px">🎨 ${s.custom.parts.length} partie${s.custom.parts.length>1?'s':''} personnalisable${s.custom.parts.length>1?'s':''}</div>`:''}
         ${cat==='skin'&&((s.variantGroups&&s.variantGroups.length)||(s.variants&&s.variants.length))?`<div style="font-size:.63rem;color:var(--fn);margin-top:3px">${(()=>{const gc=(s.variantGroups||[]).length;const vc=(s.variantGroups||[]).reduce((a,g)=>a+g.variants.length,0)+((s.variants||[]).length);return `${gc?gc+' groupe'+(gc>1?'s':'')+' · ':''}${vc} variante${vc>1?'s':''}`;})()}</div>`:''}
         ${cat==='skin'&&s.forFestival?`<div class="festival-tag">🎸 Festival</div>`:''}
         ${s.weight&&s.weight!==5?`<div class="skin-weight-tag">🎲 ×${s.weight}</div>`:''}
@@ -737,6 +785,8 @@ function fnOpenModal(id) {
         ${s.forFestival?`<span style="padding:5px 14px;border-radius:20px;font-size:.72rem;font-weight:600;background:rgba(255,107,53,.1);color:var(--festival);border:1px solid rgba(255,107,53,.35)">🎸 Festival</span>`:''}
       </div>
       ${s.notes?`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:18px;font-size:.85rem;color:var(--text-dim);white-space:pre-wrap">📝 ${esc(s.notes)}</div>`:''}
+      ${(()=>{ const _cp=(s.custom&&s.custom.parts)||[]; const _nc=_cp.reduce((a,p)=>a+p.channels.length,0);
+        return `<div class="ce-summary"><div><b>🎨 Personnalisation des couleurs</b><div class="ce-hint">${_cp.length ? _cp.length+' partie'+(_cp.length>1?'s':'')+' · '+_nc+(_nc>1?' canaux':' canal')+' de couleur' : 'Pour les skins avec des couleurs au choix (corps, torse, pattes…)'}</div></div><button class="btn btn-ghost btn-sm" onclick="fnOpenColorsEditor('${esc(s.id)}')">⚙ Configurer</button></div>`; })()}
       ${(groups.length===0 && ungrouped.length===0)?`<p style="color:var(--text-muted);font-size:.82rem;margin-top:6px">Aucune variante enregistrée. Ajoutes-en depuis <strong>➕ Ajouter</strong> (avec ou sans groupe).</p>`:''}
       ${ungroupedHTML}
       ${groupsHTML}
@@ -1427,6 +1477,7 @@ function renderRandom(){
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
           <span style="font-size:.8rem;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;font-weight:600">Filtre :</span>
           <label class="festival-toggle"><input type="checkbox" id="fn-rand-festival-only"><span>🎸 Skins Festival seulement</span></label>
+          <label class="festival-toggle"><input type="checkbox" id="fn-rand-colors" checked><span>🎨 Inclure les couleurs (skins personnalisables)</span></label>
         </div>
       </div>
       <div style="display:flex;justify-content:center;margin:24px 0">
@@ -1448,6 +1499,7 @@ function doRandFN(){
   if(!checked.length){showToast('Coche au moins une catégorie','error');return;}
   const btn=document.querySelector('.rand-btn'); if(btn){btn.classList.add('spinning'); setTimeout(()=>btn.classList.remove('spinning'),600);}
   const festOnly = document.getElementById('fn-rand-festival-only')?.checked;
+  const useColors = document.getElementById('fn-rand-colors')?.checked;
   const results=[];
   for(const cat of checked){
     let list=items[cat]||[];
@@ -1457,17 +1509,23 @@ function doRandFN(){
   const c=document.getElementById('fn-rand-results');
   if(!results.length){c.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="icon">😅</div><p>Aucun item dans les catégories sélectionnées.<br>Ajoute des skins d'abord !</p></div>`;return;}
   const _streamEntries=[];
-  c.innerHTML=results.map(({cat,item})=>{
+  _fnLooks={}; _fnStreamEntries=_streamEntries;
+  c.innerHTML=results.map(({cat,item},_ri)=>{
+    let look=null;
+    if(useColors && cat==='skin' && item.custom && item.custom.parts && item.custom.parts.length){
+      look=fnRollLook(db,item); _fnLooks[_ri]={item,look,locks:new Set(),entryIdx:_ri};
+    }
+    const _linked=new Set(look?item.custom.parts.map(p=>p.styleGroupId).filter(Boolean):[]);
     const allVariantsRaw = cat==='skin' ? [
-      ...(item.variantGroups||[]).flatMap(g=>g.variants.map(v=>({...v, groupName:g.name}))),
+      ...(item.variantGroups||[]).flatMap(g=>g.variants.map(v=>({...v, groupName:g.name, groupId:g.id}))),
       ...(item.variants||[]).map(v=>({...v, groupName:'Sans groupe'}))
     ] : [];
-    const allVariants = allVariantsRaw.filter(v=>v.owned);
+    const allVariants = allVariantsRaw.filter(v=>v.owned && !_linked.has(v.groupId));
     const hasVariants = allVariants.length>0;
     const variant = hasVariants ? rand(allVariants) : null;
     _streamEntries.push({ name:item.name, type:(FN_CATS[cat]&&FN_CATS[cat].label)||cat, rarity:item.rarity||'',
       color:(getComputedStyle(document.documentElement).getPropertyValue('--'+String(item.rarity||'common').toLowerCase()).trim()||'#777788'),
-      variant:variant?variant.name:'', image:item.image||'', hero:item.series||'' });
+      variant:variant?variant.name:'', image:item.image||'', hero:item.series||'', look:look?fnLookForStream(look):[] });
     const variantSection = hasVariants ? `
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
         <div style="font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fn);margin-bottom:8px;font-weight:600">✨ ${esc(variant.groupName)} suggéré</div>
@@ -1480,7 +1538,7 @@ function doRandFN(){
             <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">${allVariants.length} variante${allVariants.length>1?'s':''} possédée${allVariants.length>1?'s':''}</div>
           </div>
         </div>
-      </div>` : (allVariantsRaw.length>0 ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)">Aucune variante possédée pour ce skin.</div>` : '');
+      </div>` : (allVariantsRaw.length>0 && !look ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)">Aucune variante possédée pour ce skin.</div>` : '');
     return `
     <div class="rand-result-card" data-rarity="${esc(item.rarity||'')}" data-img="${esc(item.image||'')}" data-name="${esc(item.name)}" style="${item.image?'cursor:zoom-in':''}">
       ${item.image?`<img src="${esc(item.image)}" class="rand-result-img" loading="lazy" onerror="this.style.display='none'">`:`<div class="rand-result-img no-img-big">${FN_CATS[cat]?.icon||'🎮'}</div>`}
@@ -1491,6 +1549,7 @@ function doRandFN(){
         ${item.series?`<div class="rand-result-sub" style="color:${seriesColor(item.series)}">🏷 ${esc(item.series)}</div>`:''}
         ${item.forFestival?`<div class="rand-result-sub" style="color:var(--festival)">🎸 Festival</div>`:''}
         ${variantSection}
+        ${look?fnLookHtml(_ri):''}
       </div>
     </div>`;
   }).join('');
@@ -1650,7 +1709,10 @@ function streamConnect(){
   ws.onclose = ()=>{ _sb.ready = false; if(_sb.status!=='error') _sbSetStatus('off'); };
 }
 
-/* entries : [{ name, type, rarity, color, variant, image, hero }] */
+function _lookText(look){
+  return (look||[]).map(p=>p.part + (p.style?' ('+p.style+')':'') + ' : ' + p.colors.map(c=>c.name||c.hex||'—').join(' / ')).join(' · ');
+}
+/* entries : [{ name, type, rarity, color, variant, image, hero, look }] */
 function streamSend(entries, force){
   const cfg = streamCfg();
   if((!cfg.enabled && !force) || !entries || !entries.length) return;
@@ -1658,10 +1720,11 @@ function streamSend(entries, force){
   const items = entries.map(e=>({
     name: e.name || '', type: e.type || '', rarity: e.rarity || '', color: e.color || '#ffffff',
     variant: e.variant || '', hero: e.hero || '',
-    image: (e.image && e.image.indexOf('data:')!==0) ? e.image : ''
+    image: (e.image && e.image.indexOf('data:')!==0) ? e.image : '',
+    look: Array.isArray(e.look) ? e.look.slice(0,8) : []
   }));
   const chat = ('🎲 ' + STREAM_GAME + ' — ' + items.map(i=>
-    i.name + ' (' + [i.type, i.rarity].filter(Boolean).join(' · ') + (i.variant ? ' · Variante : '+i.variant : '') + ')'
+    i.name + ' (' + [i.type, i.rarity].filter(Boolean).join(' · ') + (i.variant ? ' · Variante : '+i.variant : '') + ')' + (i.look.length ? ' — Look : '+_lookText(i.look) : '')
   ).join(' | ')).slice(0, 450);
   const f = items[0];
   const msg = JSON.stringify({
@@ -1669,7 +1732,7 @@ function streamSend(entries, force){
     args:{
       vaultGame:STREAM_GAME, vaultCount:items.length, vaultChat:chat,
       vaultJson:JSON.stringify({ event:'vaultDraw', game:STREAM_GAME, accent:accent, items:items }),
-      vaultName:f.name, vaultType:f.type, vaultRarity:f.rarity, vaultVariant:f.variant, vaultHero:f.hero, vaultImage:f.image
+      vaultName:f.name, vaultType:f.type, vaultRarity:f.rarity, vaultVariant:f.variant, vaultHero:f.hero, vaultImage:f.image, vaultLook:_lookText(f.look)
     }
   });
   if(_sb.ready && _sb.ws && _sb.ws.readyState===1){ _sb.ws.send(msg); }
@@ -1739,6 +1802,329 @@ function streamSaveFromModal(test){
   }
 }
 if(streamCfg().enabled) streamConnect();
+
+// ═══════════════════════════════════════════════════════
+//  PALETTES + PERSONNALISATION DES COULEURS
+// ═══════════════════════════════════════════════════════
+function _hexNorm(h){
+  h = String(h||'').trim();
+  const hashed = h[0]==='#'; if(hashed) h = h.slice(1);
+  if(/^[0-9a-fA-F]{6}$/.test(h)) return '#'+h.toLowerCase();
+  if(hashed && /^[0-9a-fA-F]{3}$/.test(h)) return '#'+h.split('').map(c=>c+c).join('').toLowerCase();
+  return null;
+}
+function _parseHexText(text){
+  const out = []; let rejected = 0;
+  String(text||'').split(/\r?\n/).forEach(line=>{
+    line = line.trim(); if(!line) return;
+    const toks = line.split(/[\s,;]+/).filter(Boolean);
+    if(toks.length>=2 && toks.every(t=>_hexNorm(t))){ toks.forEach(t=>out.push({hex:_hexNorm(t), name:''})); return; }
+    const hex = _hexNorm(toks[0]);
+    if(!hex){ rejected++; return; }
+    out.push({hex, name: line.slice(toks[0].length).replace(/^[\s,;:\-–]+/,'').trim()});
+  });
+  return {colors:out, rejected};
+}
+
+// ── Page « Palettes » ──────────────────────────────────
+function renderPalettes(){
+  const db = loadData();
+  const pals = db.palettes || [];
+  return `
+    <div class="page-header"><div><div class="page-title" style="color:var(--text)">PALETTES</div><div style="color:var(--text-muted);font-size:.8rem;margin-top:4px;letter-spacing:.1em">COULEURS DES SKINS PERSONNALISABLES</div></div>
+      <button class="btn btn-primary" onclick="fnOpenPaletteModal(null)">➕ Nouvelle palette</button></div>
+    <p style="color:var(--text-dim);font-size:.85rem;line-height:1.6;max-width:640px;margin-bottom:22px">Une palette, c'est la grille de couleurs proposée par le jeu (celle des corps, celle des vêtements…). Entre-la une seule fois avec ses codes hex, puis réutilise-la sur n'importe quel skin depuis <b>⚙ Configurer</b> dans sa fiche.</p>
+    <div class="pal-list">
+      ${pals.length===0 ? `<div class="empty-state"><div class="icon">🎨</div><p>Aucune palette pour l'instant.<br>Crée-en une avec <strong>➕ Nouvelle palette</strong>.</p></div>` : pals.map(p=>`
+        <div class="pal-card">
+          <div class="pal-card-head"><div><div class="pal-card-name">${esc(p.name)}</div><div class="ce-hint">${p.colors.length} couleur${p.colors.length>1?'s':''}</div></div>
+            <span style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="fnOpenPaletteModal('${esc(p.id)}')">✏ Modifier</button><button class="btn btn-ghost btn-sm" style="color:#ff8a8a" onclick="fnDeletePalette('${esc(p.id)}')">🗑</button></span></div>
+          <div class="pal-strip">${p.colors.map(c=>`<span class="pal-chip" style="background:${esc(c.hex)}" title="${esc(c.hex)}${c.name?' — '+esc(c.name):''}"></span>`).join('')}</div>
+        </div>`).join('')}
+    </div>`;
+}
+function fnDeletePalette(id){
+  const db = loadData();
+  const p = (db.palettes||[]).find(x=>x.id===id); if(!p) return;
+  let used = 0;
+  (db.items.skin||[]).forEach(s=>((s.custom&&s.custom.parts)||[]).forEach(pt=>pt.channels.forEach(ch=>{ if(ch.paletteId===id) used++; })));
+  if(!confirm(used ? `La palette « ${p.name} » est utilisée par ${used} ${used>1?'canaux':'canal'} de couleur. Ils n'auront plus de palette. Supprimer quand même ?` : `Supprimer la palette « ${p.name} » ?`)) return;
+  db.palettes = db.palettes.filter(x=>x.id!==id);
+  (db.items.skin||[]).forEach(s=>((s.custom&&s.custom.parts)||[]).forEach(pt=>pt.channels.forEach(ch=>{ if(ch.paletteId===id){ ch.paletteId=''; ch.locked=[]; } })));
+  saveData(db); showToast('Palette supprimée ✓'); navigate('palettes');
+}
+
+// ── Éditeur de palette (saisie en codes hex) ───────────
+let _pal = null;
+function fnOpenPaletteModal(id){
+  const db = loadData();
+  const p = id ? (db.palettes||[]).find(x=>x.id===id) : null;
+  _pal = p ? JSON.parse(JSON.stringify(p)) : {id:null, name:'', colors:[]};
+  _palRender();
+}
+function _palRender(){
+  const prev = document.getElementById('modal')?.scrollTop || 0;
+  const rows = _pal.colors.map((c,i)=>`
+    <div class="pal-row" data-i="${i}">
+      <input type="color" class="pal-pick" value="${esc(_hexNorm(c.hex)||'#888888')}" oninput="fnPalPick(${i},this.value)">
+      <input type="text" class="pal-hex" value="${esc(c.hex)}" maxlength="7" oninput="fnPalHex(${i},this.value)" spellcheck="false">
+      <input type="text" class="pal-name" value="${esc(c.name||'')}" placeholder="Nom (optionnel)">
+      <button type="button" class="ce-x" onclick="fnPalDel(${i})">✕</button>
+    </div>`).join('');
+  openModal(_pal.id ? 'Modifier la palette' : 'Nouvelle palette', `
+    <div class="form-section">
+      <div class="form-row single"><div class="form-group"><label>Nom de la palette</label><input type="text" id="pal-name" value="${esc(_pal.name)}" placeholder="Ex : Couleurs de vêtements"></div></div>
+      <div class="form-row single"><div class="form-group"><label>Ajouter des couleurs (codes hex)</label>
+        <textarea id="pal-bulk" rows="4" placeholder="#ff66cc Rose chewing-gum&#10;#1a2b3c&#10;#fff #000 #e22"></textarea>
+        <div class="ce-hint">Un code par ligne (avec un nom si tu veux), ou plusieurs codes sur la même ligne.</div></div></div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="fnPalAddBulk()">➕ Ajouter ces couleurs</button>
+    </div>
+    <div class="form-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><label style="margin:0">Couleurs (${_pal.colors.length})</label><button type="button" class="btn btn-ghost btn-sm" onclick="fnPalAddBlank()">＋ Une couleur</button></div>
+      <div id="pal-rows">${rows || '<div class="ce-hint">Aucune couleur pour l\'instant.</div>'}</div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="closeModal()">Annuler</button><button class="btn btn-primary" onclick="fnPalSave()">Enregistrer</button></div>`);
+  const m = document.getElementById('modal'); if(m) m.scrollTop = prev;
+}
+function _palSync(){
+  const n = document.getElementById('pal-name'); if(n) _pal.name = n.value;
+  document.querySelectorAll('.pal-row').forEach(r=>{
+    const c = _pal.colors[+r.dataset.i]; if(!c) return;
+    c.hex = r.querySelector('.pal-hex').value.trim();
+    c.name = r.querySelector('.pal-name').value.trim();
+  });
+}
+function fnPalPick(i, v){ const r = document.querySelector('.pal-row[data-i="'+i+'"]'); if(r) r.querySelector('.pal-hex').value = v; }
+function fnPalHex(i, v){ const h = _hexNorm(v); const r = document.querySelector('.pal-row[data-i="'+i+'"]'); if(h && r) r.querySelector('.pal-pick').value = h; }
+function fnPalDel(i){ _palSync(); _pal.colors.splice(i,1); _palRender(); }
+function fnPalAddBlank(){ _palSync(); _pal.colors.push({id:generateId('col'), hex:'#888888', name:''}); _palRender(); }
+function fnPalAddBulk(){
+  _palSync();
+  const ta = document.getElementById('pal-bulk');
+  const {colors, rejected} = _parseHexText(ta ? ta.value : '');
+  if(!colors.length){ showToast(rejected ? 'Aucun code hex valide trouvé' : 'Colle d\'abord des codes hex', 'error'); return; }
+  const have = new Set(_pal.colors.map(c=>_hexNorm(c.hex)));
+  let dup = 0;
+  colors.forEach(c=>{ if(have.has(c.hex)){ dup++; return; } have.add(c.hex); _pal.colors.push({id:generateId('col'), hex:c.hex, name:c.name}); });
+  _palRender();
+  const added = colors.length - dup;
+  showToast(`${added} couleur${added>1?'s':''} ajoutée${added>1?'s':''}` + (dup?` · ${dup} doublon${dup>1?'s':''} ignoré${dup>1?'s':''}`:'') + (rejected?` · ${rejected} ligne${rejected>1?'s':''} ignorée${rejected>1?'s':''}`:''));
+}
+function fnPalSave(){
+  _palSync();
+  const colors = [];
+  for(const c of _pal.colors){
+    const h = _hexNorm(c.hex);
+    if(!h){ showToast('Code hex invalide : '+c.hex, 'error'); return; }
+    colors.push({id:c.id, hex:h, name:c.name||''});
+  }
+  if(!colors.length){ showToast('Ajoute au moins une couleur', 'error'); return; }
+  const name = (_pal.name||'').trim() || 'Palette';
+  const db = loadData(); db.palettes = db.palettes || [];
+  if(_pal.id){ const p = db.palettes.find(x=>x.id===_pal.id); if(p){ p.name = name; p.colors = colors; } }
+  else db.palettes.push({id:generateId('pal'), name, colors});
+  saveData(db); closeModal(); showToast('Palette enregistrée ✓');
+  if(currentPage==='palettes') navigate('palettes');
+}
+
+// ── Éditeur de personnalisation d'un skin ──────────────
+let _ce = null;
+function fnOpenColorsEditor(skinId){
+  const db = loadData();
+  const s = (db.items.skin||[]).find(x=>x.id===skinId); if(!s) return;
+  _ce = {skinId, parts: JSON.parse(JSON.stringify((s.custom && s.custom.parts) || [])), open:new Set()};
+  _ceRender();
+}
+function _ceChannelHtml(p, ch, pals){
+  const pal = pals.find(x=>x.id===ch.paletteId);
+  const locked = new Set(ch.locked||[]);
+  const total = pal ? pal.colors.length : 0;
+  const owned = pal ? pal.colors.filter(c=>!locked.has(c.id)).length : 0;
+  return `<div class="ce-ch">
+    <div class="ce-ch-head">
+      <input type="text" class="ce-cname" data-p="${p.id}" data-c="${ch.id}" value="${esc(ch.name)}" placeholder="Ex : Couleur principale du haut">
+      <select class="ce-cpal" onchange="ceChPal('${p.id}','${ch.id}',this.value)"><option value="">— palette —</option>${pals.map(x=>`<option value="${esc(x.id)}" ${x.id===ch.paletteId?'selected':''}>${esc(x.name)} (${x.colors.length})</option>`).join('')}</select>
+      <button type="button" class="ce-x" onclick="ceDelCh('${p.id}','${ch.id}')">✕</button>
+    </div>
+    ${pal ? `<details class="ce-det" ${_ce.open.has(ch.id)?'open':''} ontoggle="ceToggleOpen('${ch.id}',this.open)">
+      <summary>Couleurs possédées <b id="cnt_${ch.id}">${owned}/${total}</b> <span class="ce-hint">· clique sur celles qui sont verrouillées en jeu</span></summary>
+      <div class="ce-grid">${pal.colors.map(c=>`<div class="ce-sw ${locked.has(c.id)?'locked':''}" id="sw_${ch.id}_${c.id}" style="background:${esc(c.hex)}" title="${esc(c.hex)}${c.name?' — '+esc(c.name):''}" onclick="ceToggleLock('${p.id}','${ch.id}','${c.id}')"></div>`).join('')}</div>
+    </details>` : `<div class="ce-hint">Choisis une palette pour ce canal.</div>`}
+  </div>`;
+}
+function _ceRender(){
+  const prev = document.getElementById('modal')?.scrollTop || 0;
+  const db = loadData();
+  const s = (db.items.skin||[]).find(x=>x.id===_ce.skinId);
+  const pals = db.palettes || [];
+  const groups = s.variantGroups || [];
+  const others = (db.items.skin||[]).filter(x=>x.id!==s.id && x.custom && x.custom.parts && x.custom.parts.length);
+  const partsHtml = _ce.parts.map(p=>`
+    <div class="ce-part">
+      <div class="ce-part-head">
+        <input type="text" class="ce-pname" data-p="${p.id}" value="${esc(p.name)}" placeholder="Partie (Corps, Torse, Pattes…)">
+        <select class="ce-pstyle" data-p="${p.id}"><option value="">Pas de choix de style</option>${groups.map(g=>`<option value="${esc(g.id)}" ${p.styleGroupId===g.id?'selected':''}>Styles : ${esc(g.name)}</option>`).join('')}</select>
+        <button type="button" class="ce-x" onclick="ceDelPart('${p.id}')" title="Supprimer la partie">🗑</button>
+      </div>
+      ${p.channels.map(ch=>_ceChannelHtml(p, ch, pals)).join('')}
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ceAddCh('${p.id}')">➕ Canal de couleur</button>
+    </div>`).join('');
+  openModal('🎨 Couleurs — '+s.name, `
+    ${pals.length===0 ? `<div class="ce-warn">Aucune palette pour l'instant. <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal();navigate('palettes')">🎨 Créer une palette</button></div>` : ''}
+    <p class="ce-hint" style="margin-bottom:12px">Décris les parties de ce skin. Le <b>choix de style</b> (ex. les 3 torses) vient de tes groupes de variantes, chaque <b>canal</b> est une couleur à choisir dans une palette.</p>
+    ${partsHtml || '<div class="ce-hint" style="margin:10px 0">Aucune partie pour l\'instant.</div>'}
+    <div class="ce-actions">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ceAddPart()">➕ Ajouter une partie</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ceTemplate()">📋 Modèle Corps · Torse · Pattes · Accessoire</button>
+      ${others.length ? `<select class="ce-copy" onchange="ceCopyFrom(this.value)"><option value="">Copier la structure d'un autre skin…</option>${others.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select>` : ''}
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="fnOpenModal('${esc(s.id)}')">Annuler</button><button class="btn btn-primary" onclick="ceSave()">Enregistrer</button></div>`);
+  const m = document.getElementById('modal'); if(m) m.scrollTop = prev;
+}
+function _ceSync(){
+  document.querySelectorAll('.ce-pname').forEach(el=>{ const p = _ce.parts.find(x=>x.id===el.dataset.p); if(p) p.name = el.value; });
+  document.querySelectorAll('.ce-pstyle').forEach(el=>{ const p = _ce.parts.find(x=>x.id===el.dataset.p); if(p) p.styleGroupId = el.value; });
+  document.querySelectorAll('.ce-cname').forEach(el=>{
+    const p = _ce.parts.find(x=>x.id===el.dataset.p); const c = p && p.channels.find(x=>x.id===el.dataset.c);
+    if(c) c.name = el.value;
+  });
+}
+function _ceDefaultPal(){ const db = loadData(); return (db.palettes && db.palettes[0]) ? db.palettes[0].id : ''; }
+function _ceNewChannel(name, palId){ return {id:generateId('ch'), name, paletteId:palId, locked:[]}; }
+function ceAddPart(){ _ceSync(); _ce.parts.push({id:generateId('part'), name:'', styleGroupId:'', channels:[]}); _ceRender(); }
+function ceDelPart(pid){ _ceSync(); _ce.parts = _ce.parts.filter(p=>p.id!==pid); _ceRender(); }
+function ceAddCh(pid){
+  _ceSync();
+  const p = _ce.parts.find(x=>x.id===pid); if(!p) return;
+  const last = p.channels[p.channels.length-1];
+  p.channels.push(_ceNewChannel('', last ? last.paletteId : _ceDefaultPal()));
+  _ceRender();
+}
+function ceDelCh(pid, cid){ _ceSync(); const p = _ce.parts.find(x=>x.id===pid); if(p) p.channels = p.channels.filter(c=>c.id!==cid); _ceRender(); }
+function ceChPal(pid, cid, val){
+  _ceSync();
+  const p = _ce.parts.find(x=>x.id===pid); const c = p && p.channels.find(x=>x.id===cid);
+  if(c){ c.paletteId = val; c.locked = []; }
+  _ceRender();
+}
+function ceToggleOpen(cid, open){ if(!_ce) return; if(open) _ce.open.add(cid); else _ce.open.delete(cid); }
+function ceToggleLock(pid, cid, colId){
+  const p = _ce.parts.find(x=>x.id===pid); const c = p && p.channels.find(x=>x.id===cid); if(!c) return;
+  c.locked = c.locked || [];
+  const i = c.locked.indexOf(colId);
+  if(i>=0) c.locked.splice(i,1); else c.locked.push(colId);
+  const sw = document.getElementById('sw_'+cid+'_'+colId); if(sw) sw.classList.toggle('locked', i<0);
+  const all = document.querySelectorAll('[id^="sw_'+cid+'_"]');
+  const cnt = document.getElementById('cnt_'+cid);
+  if(cnt) cnt.textContent = (all.length - c.locked.filter(id=>document.getElementById('sw_'+cid+'_'+id)).length)+'/'+all.length;
+}
+function _ceGuessGroup(groups, words){
+  const g = groups.find(x=>words.some(w=>String(x.name||'').toLowerCase().includes(w)));
+  return g ? g.id : '';
+}
+function ceTemplate(){
+  _ceSync();
+  const db = loadData(); const s = (db.items.skin||[]).find(x=>x.id===_ce.skinId);
+  const groups = s.variantGroups || []; const pal = _ceDefaultPal();
+  const mk = (name, words, chans)=>({id:generateId('part'), name, styleGroupId: words ? _ceGuessGroup(groups, words) : '', channels: chans.map(n=>_ceNewChannel(n, pal))});
+  _ce.parts.push(
+    mk('Corps', null, ['Couleur primaire de base','Couleur secondaire de base']),
+    mk('Torse', ['torse'], ['Couleur principale du haut','Couleur secondaire du haut']),
+    mk('Pattes', ['patte','bas','jambe'], ['Couleur principale du bas','Couleur secondaire du bas']),
+    mk('Accessoire', ['accessoire'], ['Couleur des verres'])
+  );
+  _ceRender();
+}
+function ceCopyFrom(otherId){
+  if(!otherId) return;
+  _ceSync();
+  const db = loadData(); const o = (db.items.skin||[]).find(x=>x.id===otherId); if(!o) return;
+  o.custom.parts.forEach(p=>_ce.parts.push({
+    id:generateId('part'), name:p.name, styleGroupId:'',
+    channels:p.channels.map(c=>({id:generateId('ch'), name:c.name, paletteId:c.paletteId, locked:[]}))
+  }));
+  _ceRender();
+}
+function ceSave(){
+  _ceSync();
+  const db = loadData(); const s = (db.items.skin||[]).find(x=>x.id===_ce.skinId); if(!s) return;
+  const parts = _ce.parts.map(p=>({
+    id:p.id, name:(p.name||'').trim() || 'Partie', styleGroupId:p.styleGroupId||'',
+    channels:p.channels.map(c=>({id:c.id, name:(c.name||'').trim() || 'Couleur', paletteId:c.paletteId||'', locked:c.locked||[]}))
+  }));
+  if(parts.length) s.custom = {parts}; else delete s.custom;
+  saveData(db); showToast('Personnalisation enregistrée ✓');
+  const id = _ce.skinId; _ce = null;
+  refresh(); fnOpenModal(id);
+}
+
+// ── Randomizer : tirage d'un « look » ──────────────────
+let _fnLooks = {}, _fnStreamEntries = [];
+function fnRollPart(db, item, part){
+  const pals = db.palettes || [];
+  let style = null;
+  if(part.styleGroupId){
+    const g = (item.variantGroups||[]).find(x=>x.id===part.styleGroupId);
+    const owned = g ? g.variants.filter(v=>v.owned) : [];
+    if(owned.length) style = rand(owned);
+  }
+  const colors = (part.channels||[]).map(ch=>{
+    const pal = pals.find(p=>p.id===ch.paletteId);
+    const avail = pal ? pal.colors.filter(c=>!(ch.locked||[]).includes(c.id)) : [];
+    const c = avail.length ? rand(avail) : null;
+    return {channel:ch.name, hex:c?c.hex:'', name:c?(c.name||''):''};
+  });
+  return {partId:part.id, part:part.name, style: style ? {name:style.name, image:style.image||''} : null, colors};
+}
+function fnRollLook(db, item, prev, locks){
+  return item.custom.parts.map(p=>{
+    if(prev && locks && locks.has(p.id)){ const old = prev.find(x=>x.partId===p.id); if(old) return old; }
+    return fnRollPart(db, item, p);
+  });
+}
+function fnLookForStream(look){
+  return look.map(p=>({part:p.part, style:p.style?p.style.name:'', colors:p.colors.map(c=>({channel:c.channel, hex:c.hex, name:c.name}))}));
+}
+function fnLookHtml(idx){
+  const L = _fnLooks[idx]; if(!L) return '';
+  return `<div class="look-box" id="look-${idx}">
+    <div class="look-title"><span>🎨 Look aléatoire</span><button type="button" class="look-btn" onclick="event.stopPropagation();fnRerollLook(${idx})">🔄 Tout relancer (sauf 🔒)</button></div>
+    ${L.look.map(p=>`<div class="look-row">
+      <button type="button" class="look-lock ${L.locks.has(p.partId)?'on':''}" onclick="event.stopPropagation();fnToggleLookLock(${idx},'${p.partId}')" title="Verrouiller cette partie">${L.locks.has(p.partId)?'🔒':'🔓'}</button>
+      ${p.style && p.style.image ? `<img class="look-thumb" src="${esc(p.style.image)}" loading="lazy" onerror="this.style.display='none'">` : ''}
+      <div class="look-part">${esc(p.part)}${p.style?`<span class="look-style"> · ${esc(p.style.name)}</span>`:''}</div>
+      <div class="look-cols">${p.colors.map(c=>c.hex
+        ? `<span class="look-c" title="${esc(c.channel)}"><i class="look-dot" style="background:${esc(c.hex)}"></i>${esc(c.name||c.hex)}</span>`
+        : `<span class="look-c" title="${esc(c.channel)}">—</span>`).join('')}</div>
+      <button type="button" class="look-btn" onclick="event.stopPropagation();fnRerollPart(${idx},'${p.partId}')" title="Relancer cette partie">🔄</button>
+    </div>`).join('')}
+  </div>`;
+}
+function _fnRefreshLook(idx, send){
+  const L = _fnLooks[idx]; const el = document.getElementById('look-'+idx);
+  if(el) el.outerHTML = fnLookHtml(idx);
+  if(send && _fnStreamEntries[L.entryIdx]){
+    _fnStreamEntries[L.entryIdx].look = fnLookForStream(L.look);
+    streamSend(_fnStreamEntries);
+  }
+}
+function fnRerollPart(idx, partId){
+  const L = _fnLooks[idx]; if(!L) return;
+  const part = L.item.custom.parts.find(p=>p.id===partId); if(!part) return;
+  const i = L.look.findIndex(x=>x.partId===partId);
+  L.look[i] = fnRollPart(loadData(), L.item, part);
+  _fnRefreshLook(idx, true);
+}
+function fnRerollLook(idx){
+  const L = _fnLooks[idx]; if(!L) return;
+  L.look = fnRollLook(loadData(), L.item, L.look, L.locks);
+  _fnRefreshLook(idx, true);
+}
+function fnToggleLookLock(idx, partId){
+  const L = _fnLooks[idx]; if(!L) return;
+  if(L.locks.has(partId)) L.locks.delete(partId); else L.locks.add(partId);
+  _fnRefreshLook(idx, false);
+}
 
 window.addEventListener('keydown', e => { if(e.key==='Escape'){ closeModal(); closeLightbox(); } });
 navigate('home');
