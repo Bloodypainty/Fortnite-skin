@@ -214,9 +214,14 @@ select option{background:var(--bg3)}
 .rv-thumb{aspect-ratio:1;padding:0;overflow:hidden;border-radius:8px;border:2px solid var(--border2);background:var(--bg3);color:var(--text-dim);font-size:.6rem;cursor:pointer}
 .rv-thumb img{width:100%;height:100%;object-fit:cover}
 .rv-thumb.on{border-color:var(--fn);box-shadow:0 0 0 2px var(--fn)}
+.rv-mini{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 0 0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);text-align:left;cursor:pointer}
+.rv-mini img,.rv-mini>span:first-child{width:60px;height:60px;flex:none;object-fit:cover;border-radius:8px;border:2px solid var(--fn)}
+.rv-mini b{display:block;font-size:.82rem}
+.rv-mini small{color:var(--fn);font-size:.7rem}
+.rv-big{display:block;width:100%;max-height:55vh;object-fit:contain;margin-bottom:12px}
 .rv-empty{font-size:.78rem;color:var(--text-muted)}
 .rv-edit{margin-top:12px;width:100%;justify-content:center}
-.rand-results{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;align-items:start}
+.rand-results{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;align-items:start}
 .rand-result-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rx);overflow:hidden;position:relative;transition:.25s}
 .rand-result-card[data-rarity=Mythic]{border-color:rgba(255,215,0,.3);box-shadow:0 0 20px rgba(255,215,0,.08)}
 .rand-result-card[data-rarity=Legendary]{border-color:rgba(255,140,0,.3);box-shadow:0 0 20px rgba(255,140,0,.08)}
@@ -709,12 +714,14 @@ function fnToggleFav(btn,cat,id){
   it.fav=!it.fav; saveData(db);
   btn.classList.toggle('on',it.fav); btn.textContent=it.fav?'♥':'♡'; btn.setAttribute('aria-pressed',it.fav);
 }
-function fnPickVariant(btn){
-  const card=btn.closest('.rand-result-card');
-  card.querySelectorAll('.rv-thumb').forEach(b=>b.classList.toggle('on',b===btn));
-  const img=card.querySelector('.rand-result-img'), src=btn.dataset.img||card.dataset.base;
-  if(img && img.tagName==='IMG' && src){ img.src=src; img.style.display=''; card.dataset.img=src; }
-  card.querySelector('.rv-name').textContent=btn.dataset.label;
+const _rvData={};
+function fnShowVariant(ri){
+  const d=_rvData[ri]; if(!d) return;
+  const v=d.current;
+  openModal(d.name, `
+    <div class="rv-name">${esc(v.groupName+' · '+v.name)}</div>
+    ${v.image?`<img class="rv-big" src="${esc(v.image)}" alt="${esc(v.name)}">`:'<p>Pas d\'image pour cette variante.</p>'}
+    <div class="rv-strip">${d.list.map((x,i)=>`<button type="button" class="rv-thumb${x===v?' on':''}" title="${esc(x.name)}" onclick="_rvData[${ri}].current=_rvData[${ri}].list[${i}];fnShowVariant(${ri})">${x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy">`:esc(x.name)}</button>`).join('')}</div>`);
 }
 function fnCardClick(e, card, id, cat) {
   _cardClick(card, ()=>{
@@ -1552,13 +1559,13 @@ function doRandFN(){
     _streamEntries.push({ name:item.name, type:(FN_CATS[cat]&&FN_CATS[cat].label)||cat, rarity:item.rarity||'',
       color:(getComputedStyle(document.documentElement).getPropertyValue('--'+String(item.rarity||'common').toLowerCase()).trim()||'#777788'),
       variant:variant?variant.name:'', image:item.image||'', hero:item.series||'', look:look?fnLookForStream(look):[] });
-    const thumb=(v)=>`<button type="button" class="rv-thumb${v.id===variant.id?' on':''}" data-img="${esc(v.image||'')}" data-label="${esc(v.groupName+' · '+v.name)}" title="${esc(v.name)}" onclick="event.stopPropagation();fnPickVariant(this)">${v.image?`<img src="${esc(v.image)}" alt="${esc(v.name)}" loading="lazy">`:esc(v.name)}</button>`;
+    if(hasVariants) _rvData[_ri]={name:item.name, list:allVariants, current:variant};
     const variantSection = hasVariants ? `
-      <div class="rv-box" onclick="event.stopPropagation()">
-        <div class="rv-name">${esc(variant.groupName+' · '+variant.name)}</div>
-        <div class="rv-strip">${allVariants.map(thumb).join('')}</div>
-      </div>` : (allVariantsRaw.length>0 && !look ? `<div class="rv-box rv-empty">Aucune variante possédée pour cet item.</div>` : '');
-    const shown=(variant&&variant.image)||item.image||'';
+      <button type="button" class="rv-mini" onclick="event.stopPropagation();_rvData[${_ri}].current=_rvData[${_ri}].list[${allVariants.indexOf(variant)}];fnShowVariant(${_ri})">
+        ${variant.image?`<img src="${esc(variant.image)}" alt="" loading="lazy">`:'<span>⚡</span>'}
+        <span><b>${esc(variant.name)}</b><small>${esc(variant.groupName)} · voir</small></span>
+      </button>` : (allVariantsRaw.length>0 && !look ? `<div class="rv-box rv-empty">Aucune variante possédée pour cet item.</div>` : '');
+    const shown=item.image||'';
     return `
     <div class="rand-result-card" data-rarity="${esc(item.rarity||'')}" data-img="${esc(shown)}" data-base="${esc(item.image||'')}" data-name="${esc(item.name)}" style="${shown?'cursor:zoom-in':''}">
       ${_favBtn(cat,item)}
